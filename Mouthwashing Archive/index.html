@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="プレミアムな体験を提供するモダンなウェブサイト">
+    <title>Modern Project | Welcome</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Anton&family=Prata&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css?v=20261204-3">
+</head>
+
+<body class="is-loading">
+
+    <!-- Opening Loader (wei.co.jp layout x Tulpar Cockpit Asteroid Radar WARNING) -->
+    <div id="site-loader" class="site-loader" aria-busy="true" aria-label="Loading">
+        <div class="loader-top">
+            <div class="loader-brand">TULPAR <span>// ARCHIVE</span></div>
+            <div class="loader-ring" aria-hidden="true"></div>
+        </div>
+
+        <div class="loader-center">
+            <div class="loader-warning" id="loader-warning">
+                <span class="loader-warning-block" aria-hidden="true"></span>
+                <span class="loader-warning-text">WARNING</span>
+                <span class="loader-warning-block" aria-hidden="true"></span>
+            </div>
+
+            <div class="loader-radar-frame" aria-hidden="true">
+                <svg class="loader-radar-svg" viewBox="0 0 360 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Outer CRT Monitor Border -->
+                    <rect x="6" y="6" width="348" height="288" stroke="currentColor" stroke-width="2.5" shape-rendering="crispEdges" />
+
+                    <!-- 4 Iconic Corner Crosshairs (+) -->
+                    <g stroke="currentColor" stroke-width="2.5" shape-rendering="crispEdges" opacity="0.88">
+                        <!-- Top-Left -->
+                        <line x1="20" y1="38" x2="56" y2="38" />
+                        <line x1="38" y1="20" x2="38" y2="56" />
+                        <!-- Top-Right -->
+                        <line x1="304" y1="38" x2="340" y2="38" />
+                        <line x1="322" y1="20" x2="322" y2="56" />
+                        <!-- Bottom-Left -->
+                        <line x1="20" y1="262" x2="56" y2="262" />
+                        <line x1="38" y1="244" x2="38" y2="280" />
+                        <!-- Bottom-Right -->
+                        <line x1="304" y1="262" x2="340" y2="262" />
+                        <line x1="322" y1="244" x2="322" y2="280" />
+                    </g>
+
+                    <!-- Approaching Asteroid + 3 Nested Tracking Squares + Vertical Diamond Reticle -->
+                    <g id="loader-radar-target" class="loader-radar-target">
+                        <!-- Outer Tracking Square (faintest) -->
+                        <rect x="96" y="66" width="168" height="168" stroke="currentColor" stroke-width="1.5" opacity="0.28" shape-rendering="crispEdges" />
+                        <!-- Middle Tracking Square -->
+                        <rect x="122" y="92" width="116" height="116" stroke="currentColor" stroke-width="2" opacity="0.62" shape-rendering="crispEdges" />
+                        <!-- Subtle Low-Poly Asteroid Silhouette & Craters -->
+                        <g stroke="currentColor" stroke-width="1.35" opacity="0.46">
+                            <polygon points="154,116 172,102 198,104 218,120 222,146 212,172 194,190 166,192 146,178 140,152 146,130" />
+                            <circle cx="195" cy="122" r="8" />
+                            <circle cx="158" cy="160" r="6" />
+                            <circle cx="203" cy="166" r="5" />
+                            <circle cx="174" cy="114" r="3" />
+                        </g>
+                        <!-- Inner Lock-On Tracking Square (brightest, left notch matching cockpit radar) -->
+                        <path d="M146 142 V116 H214 V184 H146 V160" stroke="currentColor" stroke-width="2.5" shape-rendering="crispEdges" />
+                        <!-- Center Elongated Diamond Reticle -->
+                        <polygon points="180,126 193,150 180,174 167,150" stroke="currentColor" stroke-width="2.2" />
+                        <polygon points="180,135 187,150 180,165 173,150" stroke="currentColor" stroke-width="1" opacity="0.45" />
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Full-Screen Foreground Overlay Layer: Inescapable Autopilot Override Choice -->
+        <div class="loader-choices" id="loader-choices" aria-hidden="true">
+            <div class="loader-choice-prompt" aria-hidden="true">▼ CLICK TO PROCEED ▼</div>
+            <button type="button" class="loader-choice-override" id="loader-btn-override">
+                <span class="override-arrow" aria-hidden="true">▶</span>
+                <span>自動操縦解除</span>
+                <span class="override-arrow override-arrow--right" aria-hidden="true">◀</span>
+            </button>
+            <button type="button" class="loader-choice-ignore" id="loader-btn-ignore" aria-disabled="true" tabindex="-1">
+                放置
+            </button>
+        </div>
+
+        <div class="loader-bottom">
+            <div class="loader-copy">Mouthwashing Archive</div>
+            <div class="loader-counter">
+                <span id="loader-digits" class="loader-digits">000</span><span class="loader-percent">%</span>
+            </div>
+        </div>
+        <div class="loader-bar-track">
+            <div id="loader-bar-fill" class="loader-bar-fill"></div>
+        </div>
+    </div>
+
+    <header>
+        <div class="container">
+            <nav>
+                <a href="#" class="logo">Infographics Exercises</a>
+                <button class="hamburger-menu" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Navigation Overlay -->
+    <div class="nav-overlay">
+        <div class="nav-content">
+            <ul class="nav-menu-list">
+                <li class="nav-menu-item">
+                    <button type="button" class="nav-menu-btn" id="open-process-btn">
+                        <span class="nav-menu-label">製作過程</span>
+                        <span class="nav-menu-sub">PRODUCTION PROCESS</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Production Process Modal (製作過程ボックス) -->
+    <div id="process-modal" class="process-modal" role="dialog" aria-modal="true" aria-labelledby="process-modal-title" aria-hidden="true">
+        <div class="process-modal-box">
+            <div class="process-modal-header">
+                <div>
+                    <p class="process-modal-sub">PRODUCTION PROCESS</p>
+                    <h2 id="process-modal-title">製作過程</h2>
+                </div>
+                <button type="button" id="close-process-btn" class="process-modal-close" aria-label="閉じる">&times;</button>
+            </div>
+            <div class="process-modal-body">
+                <div class="process-section-box">
+                    <h3>製作時間</h3>
+                    <div class="process-placeholder">
+                        <!-- ここに製作時間を記入 -->
+                    </div>
+                </div>
+                <div class="process-section-box">
+                    <h3>製作の過程・ステップ</h3>
+                    <div class="process-placeholder">
+                        <!-- ここに製作過程・工程を記入 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Slide Indicator (Top Left) -->
+    <div id="slide-indicator" class="slide-indicator">
+        <h2 id="slide-title">CHRONOLOGY</h2>
+        <div id="slide-meta">
+            <p class="slide-viewpoint">視点: <span id="viewpoint-val"></span></p>
+            <p class="slide-description" id="slide-desc"></p>
+        </div>
+    </div>
+    <!-- Background Noise Overlay -->
+    <div id="noise-overlay"></div>
+
+    <!-- Navigation Arrows -->
+    <div id="nav-prev" class="nav-arrow left">
+        <svg viewBox="0 0 24 24" fill="none" class="arrow-icon">
+            <path d="M15 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+        </svg>
+    </div>
+    <div id="nav-next" class="nav-arrow right">
+        <svg viewBox="0 0 24 24" fill="none" class="arrow-icon">
+            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+        </svg>
+    </div>
+
+    <!-- Chronology Sidebar -->
+    <div id="chronology-trigger" class="chronology-trigger">
+        <span>CHRONOLOGY</span>
+    </div>
+
+    <div id="chronology-sidebar" class="chronology-sidebar">
+        <div class="sidebar-header">
+            <h3>CHRONOLOGY</h3>
+            <button id="sidebar-close" class="sidebar-close"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="timeline-toggle-container">
+            <div class="timeline-toggle">
+                <button class="toggle-btn active" data-mode="real">Real / リアル時系列</button>
+                <div class="toggle-divider">|</div>
+                <button class="toggle-btn" data-mode="game">Game / ゲーム内記録</button>
+            </div>
+        </div>
+        <div class="sidebar-content">
+            <!-- Items generated by JS -->
+        </div>
+    </div>
+
+    <!-- Right-Side 5-Stage Section Progress Rail & Downward Arrow -->
+    <nav id="section-rail" class="section-rail" aria-label="セクション移動（全5段階）">
+        <div class="rail-counter" aria-live="polite">
+            <span id="rail-current" class="rail-current">01</span>
+            <span class="rail-total">/ 05</span>
+        </div>
+
+        <div class="rail-steps" role="list">
+            <button type="button" class="rail-step is-active" data-step="0" data-target="about" aria-label="01 Mouthwashing Archive（導入）" aria-current="step">
+                <span class="rail-tooltip">01 // INTRO</span>
+                <span class="rail-mark"></span>
+            </button>
+            <button type="button" class="rail-step" data-step="1" data-target="game-overview" aria-label="02 Mouthwashingってどんなゲーム？">
+                <span class="rail-tooltip">02 // ABOUT</span>
+                <span class="rail-mark"></span>
+            </button>
+            <button type="button" class="rail-step" data-step="2" data-target="characters" aria-label="03 CREW MANIFEST">
+                <span class="rail-tooltip">03 // CREW</span>
+                <span class="rail-mark"></span>
+            </button>
+            <button type="button" class="rail-step" data-step="3" data-target="world" aria-label="04 World / Locations">
+                <span class="rail-tooltip">04 // WORLD</span>
+                <span class="rail-mark"></span>
+            </button>
+            <button type="button" class="rail-step" data-step="4" data-target="gallery-trigger" aria-label="05 メインアーカイブ">
+                <span class="rail-tooltip">05 // ARCHIVE</span>
+                <span class="rail-mark"></span>
+            </button>
+        </div>
+
+        <button type="button" id="rail-next-btn" class="rail-arrow-btn" aria-label="次のセクションへ移動">
+            <span class="rail-arrow-stem" aria-hidden="true"></span>
+            <svg class="rail-arrow-svg" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M9 2V15M9 15L3.5 9.5M9 15L14.5 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" />
+            </svg>
+        </button>
+    </nav>
+
+    <main class="content-wrapper">
+        <section id="about" class="intro-section">
+            <div class="container">
+                <header class="game-header">
+                    <h2 data-text="Mouthwashing Archive">Mouthwashing Archive</h2>
+                    <!-- <p class="subtitle">一人称視点・心理ホラーアドベンチャーゲーム</p> -->
+                    <div class="archive-intro">
+                        <p class="decode-text">本サイトはファーストパーソン型ホラーゲーム『<span class="text-cyan">Mouthwashing</span>』の世界観を
+                        </p>
+                        <p class="decode-text">時間軸の視点から再構築したインタラクティブなサイトです。</p>
+                        <div class="spacer"></div>
+                        <p class="decode-text">ゲーム内の時間軸と実際の時間軸を見比べながら</p>
+                        <p class="decode-text">極限状態の中で豹変していく<span class="text-shake">登場人物たち</span>が、</p>
+                        <p class="decode-text">互いにどのような関係を築き、どのような感情や思考を抱いていくのかを、</p>
+                        <p class="decode-text">変動する人物相関図として可視化しました。</p>
+                        <span class="scroll-hint">スクロールして運命を追体験せよ</span>
+                    </div>
+                </header>
+
+                <div class="info-header" id="game-overview">
+                    <h3>Mouthwashingってどんなゲーム？</h3>
+                    <p class="info-description">The Tulpar（タルパ）に所属する5人は、永遠の日没に包まれた何もない宇宙空間に取り残されてしまった。<br>ここには、神の目も届かない。
+                    </p>
+                </div>
+
+                <div class="game-info-shell" id="game-info-shell">
+                    <div class="game-info-grid" id="game-info-grid">
+                        <!-- 01: ジャンル・特徴 -->
+                        <article class="info-block info-card" data-card="genre" style="--card-accent: #89cfe0; --card-bar-text: #050508;">
+                            <div class="info-card-glow" aria-hidden="true"></div>
+                            <div class="info-card-bar">
+                                <span class="info-card-num">01</span>
+                                <h3 class="info-card-title">ジャンル・特徴</h3>
+                                <span class="info-card-en">FEATURE</span>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="info-feature-stack">
+                                    <div class="info-feature-row">
+                                        <span class="info-feature-label">GENRE</span>
+                                        <p>一人称視点ナラティブ・心理ホラー</p>
+                                    </div>
+                                    <div class="info-feature-row">
+                                        <span class="info-feature-label">STRUCTURE</span>
+                                        <p>ノンリニアの時間構造・心理的恐怖描写重視</p>
+                                    </div>
+                                </div>
+
+                                <div class="info-timeline-meter" aria-hidden="true">
+                                    <div class="info-timeline-bar">
+                                        <span class="tl-seg tl-seg--before"></span>
+                                        <span class="tl-seg tl-seg--after"></span>
+                                        <span class="tl-seg tl-seg--before"></span>
+                                        <span class="tl-seg tl-seg--critical"></span>
+                                        <span class="tl-seg tl-seg--after"></span>
+                                        <span class="tl-seg tl-seg--critical"></span>
+                                    </div>
+                                    <span class="info-timeline-caption">NON-LINEAR TIMELINE</span>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 02: リリース・評価 -->
+                        <article class="info-block info-card" data-card="release" style="--card-accent: #f7d358; --card-bar-text: #050508;">
+                            <div class="info-card-glow" aria-hidden="true"></div>
+                            <div class="info-card-bar">
+                                <span class="info-card-num">02</span>
+                                <h3 class="info-card-title">リリース・評価</h3>
+                                <span class="info-card-en">RELEASE</span>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="info-release-hero">
+                                    <span class="info-release-date" id="info-release-date" data-date="2024.09.26">2024.09.26</span>
+                                    <span class="info-release-pill">PC / Steam</span>
+                                </div>
+
+                                <div class="info-rating-badge">
+                                    <div class="info-rating-label">STEAM REVIEW</div>
+                                    <div class="info-rating-main">
+                                        <strong>圧倒的に好評</strong>
+                                        <span>Overwhelmingly Positive</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- 03: 開発・販売 -->
+                        <article class="info-block info-card" data-card="credits" style="--card-accent: #c8191e; --card-bar-text: #fff8dc;">
+                            <div class="info-card-glow" aria-hidden="true"></div>
+                            <div class="info-card-bar">
+                                <span class="info-card-num">03</span>
+                                <h3 class="info-card-title">開発・販売</h3>
+                                <span class="info-card-en">CREDITS</span>
+                            </div>
+                            <div class="info-card-body">
+                                <div class="info-credits-stack">
+                                    <div class="info-credit-plate">
+                                        <span class="info-credit-role">開発元 / DEVELOPER</span>
+                                        <strong class="info-credit-name">Wrong Organ</strong>
+                                    </div>
+                                    <div class="info-credit-plate">
+                                        <span class="info-credit-role">パブリッシャー / PUBLISHER</span>
+                                        <strong class="info-credit-name">CRITICAL REFLEX</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="characters" class="text-section character-section">
+            <!-- Spatial Depth Background Layer (moves slower than crew cards on scroll) -->
+            <div class="crew-space-bg" id="crew-space-bg" aria-hidden="true">
+                <div class="crew-space-grid"></div>
+                <div class="crew-space-horizon"></div>
+                <div class="crew-space-markers">
+                    <span class="crew-bg-marker" style="left: 5vw;">01 // CAPTAIN</span>
+                    <span class="crew-bg-marker" style="left: 40vw;">02 // CO-PILOT</span>
+                    <span class="crew-bg-marker" style="left: 75vw;">03 // NURSE</span>
+                    <span class="crew-bg-marker" style="left: 110vw;">04 // MECHANIC</span>
+                    <span class="crew-bg-marker" style="left: 145vw;">05 // INTERN</span>
+                </div>
+                <div class="crew-space-wordmark">TULPAR &nbsp; CREW &nbsp; MANIFEST</div>
+            </div>
+
+            <div id="crew-quote-bg" class="crew-quote-bg" aria-hidden="true"></div>
+
+            <div class="crew-stage-header container">
+                <header class="section-header">
+                    <div class="crew-header-main">
+                        <h2>CREW MANIFEST</h2>
+                        <p class="subtitle">タルパ号乗組員リスト</p>
+                    </div>
+                    <p class="crew-header-desc">ポニーエクスプレス社に所属する5人の乗組員。<br>配送任務の途中で、予期せぬ事故に巻き込まれる。</p>
+                </header>
+            </div>
+
+            <div class="crew-viewport-wrap">
+                <button type="button" class="crew-edge-arrow crew-edge-arrow--prev" id="crew-edge-prev" aria-label="前のクルーへ" disabled>&#8249;</button>
+
+                <div class="crew-viewport" id="crew-viewport" tabindex="0" aria-label="タルパ号乗組員リスト（横スクロール可能）">
+                    <div class="crew-grid crew-horizontal-track" id="crew-horizontal-track">
+                        <!-- 01 Curly (Captain) -->
+                        <div class="crew-slide crew-slide--up is-active" data-crew-idx="0">
+                            <div class="crew-index"><span>01</span> // TULPAR CREW</div>
+                            <div class="crew-card" data-crew="curly" style="--char-color: #fffffa;">
+                                <div class="crew-card-bar">
+                                    <span class="crew-bar-role">CAPTAIN</span>
+                                    <span class="crew-bar-id">ID-01</span>
+                                </div>
+                                <div class="crew-card-body">
+                                    <div class="crew-visual">
+                                        <img id="curly-card-img" src="img/カーリー事故後.PNG" alt="Curly" decoding="async">
+                                        <div class="crew-static-overlay" id="curly-static-overlay" aria-hidden="true"></div>
+                                        <div class="visual-overlay"></div>
+                                    </div>
+                                    <div class="crew-info">
+                                        <h3>CURLY <span>カーリー</span></h3>
+                                        <p>タルパ号の元船長。事故後は重傷を負い、動けない状態となる。<br>船の墜落事故の中心人物であり、物語の鍵を握る存在。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 02 Jimmy (Co-pilot) -->
+                        <div class="crew-slide crew-slide--down" data-crew-idx="1">
+                            <div class="crew-index"><span>02</span> // TULPAR CREW</div>
+                            <div class="crew-card" data-crew="jimmy" style="--char-color: #8ec883;">
+                                <div class="crew-card-bar">
+                                    <span class="crew-bar-role">CO-PILOT</span>
+                                    <span class="crew-bar-id">ID-02</span>
+                                </div>
+                                <div class="crew-card-body">
+                                    <div class="crew-visual">
+                                        <img src="img/ジミー.PNG" alt="Jimmy" decoding="async">
+                                        <div class="visual-overlay"></div>
+                                    </div>
+                                    <div class="crew-info">
+                                        <h3>JIMMY <span>ジミー</span></h3>
+                                        <p>タルパ号の副操縦士。事故後は船長として行動する。カーリーへの劣等感と責任感の間で揺れ動き、状況の悪化とともに精神的に追い詰められていく。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 03 Anya (Nurse) -->
+                        <div class="crew-slide crew-slide--up" data-crew-idx="2">
+                            <div class="crew-index"><span>03</span> // TULPAR CREW</div>
+                            <div class="crew-card" data-crew="anya" style="--char-color: #89cfe0;">
+                                <div class="crew-card-bar">
+                                    <span class="crew-bar-role">NURSE</span>
+                                    <span class="crew-bar-id">ID-03</span>
+                                </div>
+                                <div class="crew-card-body">
+                                    <div class="crew-visual">
+                                        <img src="img/アーニャ.PNG" alt="Anya" decoding="async">
+                                        <div class="visual-overlay"></div>
+                                    </div>
+                                    <div class="crew-info">
+                                        <h3>ANYA <span>アーニャ</span></h3>
+                                        <p>乗組員の健康管理を担う医療担当。<br>極限状況の中で、不安と恐怖に心身を消耗していく。ジミーに対して複雑な感情を抱いている。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 04 Swansea (Mechanic) -->
+                        <div class="crew-slide crew-slide--down" data-crew-idx="3">
+                            <div class="crew-index"><span>04</span> // TULPAR CREW</div>
+                            <div class="crew-card" data-crew="swansea" style="--char-color: #f7d358;">
+                                <div class="crew-card-bar">
+                                    <span class="crew-bar-role">MECHANIC</span>
+                                    <span class="crew-bar-id">ID-04</span>
+                                </div>
+                                <div class="crew-card-body">
+                                    <div class="crew-visual">
+                                        <img src="img/スウォンジー.PNG" alt="Swansea" decoding="async">
+                                        <div class="visual-overlay"></div>
+                                    </div>
+                                    <div class="crew-info">
+                                        <h3>SWANSEA <span>スウォンジー</span></h3>
+                                        <p>船の整備を担当するベテラン。口は悪いが仕事へのプライドは高い。唯一残された物資「マウスウォッシュ」を飲み、精神状態が変化していく。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 05 Daisuke (Intern) -->
+                        <div class="crew-slide crew-slide--up" data-crew-idx="4">
+                            <div class="crew-index"><span>05</span> // TULPAR CREW</div>
+                            <div class="crew-card" data-crew="daisuke" style="--char-color: #dc7b9a;">
+                                <div class="crew-card-bar">
+                                    <span class="crew-bar-role">INTERN</span>
+                                    <span class="crew-bar-id">ID-05</span>
+                                </div>
+                                <div class="crew-card-body">
+                                    <div class="crew-visual">
+                                        <img src="img/ダイスケ.PNG" alt="Daisuke" decoding="async">
+                                        <div class="visual-overlay"></div>
+                                    </div>
+                                    <div class="crew-info">
+                                        <h3>DAISUKE <span>ダイスケ</span></h3>
+                                        <p>若く経験の浅いクルー。マスコット的存在。過酷な状況下でも明るさを失わないが、悲劇的な結末へと繋がっていく。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="crew-edge-arrow crew-edge-arrow--next" id="crew-edge-next" aria-label="次のクルーへ">&#8250;</button>
+            </div>
+
+            <!-- Bottom Spatial Progress HUD & Controls -->
+            <div class="crew-hud container" aria-label="乗組員リスト操作">
+                <div class="crew-hud-left">
+                    <span class="crew-hud-count"><strong id="crew-hud-current">01</strong> / 05</span>
+                    <span class="crew-hud-name" id="crew-hud-name">CURLY — カーリー</span>
+                </div>
+                <div class="crew-hud-track">
+                    <div class="crew-hud-fill" id="crew-hud-fill"></div>
+                </div>
+                <div class="crew-hud-dots" id="crew-hud-dots">
+                    <button type="button" class="crew-hud-dot active" data-crew-idx="0" aria-label="Curly">01</button>
+                    <button type="button" class="crew-hud-dot" data-crew-idx="1" aria-label="Jimmy">02</button>
+                    <button type="button" class="crew-hud-dot" data-crew-idx="2" aria-label="Anya">03</button>
+                    <button type="button" class="crew-hud-dot" data-crew-idx="3" aria-label="Swansea">04</button>
+                    <button type="button" class="crew-hud-dot" data-crew-idx="4" aria-label="Daisuke">05</button>
+                </div>
+                <div class="crew-hud-nav">
+                    <button type="button" class="crew-nav-btn" id="crew-btn-prev" disabled>← 前へ</button>
+                    <button type="button" class="crew-nav-btn crew-nav-btn--next" id="crew-btn-next">次へ →</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="world" class="text-section world-section">
+            <div class="container">
+                <div class="world-stage-header">
+                    <div class="world-header-main">
+                        <h2>World / Locations</h2>
+                        <p class="world-subtitle">舞台：宇宙貨物船 タルパ号（Tulpar）</p>
+                    </div>
+                    <p class="world-header-desc">タルパ号は長距離貨物輸送を行う宇宙船。<br>乗組員5人とともに、深宇宙へと旅していた。</p>
+                </div>
+
+                <!-- Image-Free Architectural Schematic: TULPAR DECK MAP -->
+                <div class="tulpar-schematic" id="tulpar-schematic" aria-label="タルパ号 船内5区画マップ">
+                    <div class="schematic-meta">
+                        <span class="schematic-label">TULPAR // DECK SCHEMATIC</span>
+                        <span class="schematic-status" id="schematic-status">5 MAIN COMPARTMENTS</span>
+                    </div>
+
+                    <div class="schematic-hull">
+                        <div class="schematic-spine" aria-hidden="true">
+                            <span class="schematic-pulse"></span>
+                        </div>
+
+                        <div class="schematic-rooms">
+                            <button type="button" class="schematic-room" data-loc="cockpit" style="--loc-color: #fffffa;">
+                                <span class="room-code">01</span>
+                                <span class="room-en">COCKPIT</span>
+                                <span class="room-ja">操縦室</span>
+                            </button>
+                            <button type="button" class="schematic-room" data-loc="lounge" style="--loc-color: #8ec883;">
+                                <span class="room-code">02</span>
+                                <span class="room-en">LOUNGE</span>
+                                <span class="room-ja">ラウンジ</span>
+                            </button>
+                            <button type="button" class="schematic-room" data-loc="medbay" style="--loc-color: #89cfe0;">
+                                <span class="room-code">03</span>
+                                <span class="room-en">MEDBAY</span>
+                                <span class="room-ja">医務室</span>
+                            </button>
+                            <button type="button" class="schematic-room" data-loc="utility" style="--loc-color: #f7d358;">
+                                <span class="room-code">04</span>
+                                <span class="room-en">UTILITY</span>
+                                <span class="room-ja">作業室</span>
+                            </button>
+                            <button type="button" class="schematic-room" data-loc="cargo" style="--loc-color: #d00614;">
+                                <span class="room-code">05</span>
+                                <span class="room-en">CARGO HOLD</span>
+                                <span class="room-ja">貨物室</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 Symmetrical Image-Free Location Cards (Top 3 + Bottom 2 Wide) -->
+                <div class="location-grid" id="location-grid">
+                    <!-- 01 Cockpit -->
+                    <article class="location-card" data-loc="cockpit" style="--loc-color: #fffffa;">
+                        <div class="loc-card-bar">
+                            <span class="loc-bar-tag">AREA 01</span>
+                            <span class="loc-bar-code">COCKPIT</span>
+                        </div>
+                        <div class="location-info">
+                            <span class="loc-ghost-num" aria-hidden="true">01</span>
+                            <h4><span class="loc-en-title">COCKPIT</span><span class="loc-ja-title">操縦室</span></h4>
+                            <p>船の操縦席兼指令室。事故前と事故後で、視点が切り替わる中心となるエリア。</p>
+                        </div>
+                    </article>
+
+                    <!-- 02 Lounge -->
+                    <article class="location-card" data-loc="lounge" style="--loc-color: #8ec883;">
+                        <div class="loc-card-bar">
+                            <span class="loc-bar-tag">AREA 02</span>
+                            <span class="loc-bar-code">LOUNGE</span>
+                        </div>
+                        <div class="location-info">
+                            <span class="loc-ghost-num" aria-hidden="true">02</span>
+                            <h4><span class="loc-en-title">LOUNGE</span><span class="loc-ja-title">ラウンジ</span></h4>
+                            <p>キッチンやリビングを備えた共有スペース。墜落後はカーリーを除く乗組員たちの寝室として使用された。</p>
+                        </div>
+                    </article>
+
+                    <!-- 03 Medbay -->
+                    <article class="location-card" data-loc="medbay" style="--loc-color: #89cfe0;">
+                        <div class="loc-card-bar">
+                            <span class="loc-bar-tag">AREA 03</span>
+                            <span class="loc-bar-code">MEDBAY</span>
+                        </div>
+                        <div class="location-info">
+                            <span class="loc-ghost-num" aria-hidden="true">03</span>
+                            <h4><span class="loc-en-title">MEDBAY</span><span class="loc-ja-title">医務室</span></h4>
+                            <p>アーニャの管理下にある医療施設。事故後はカーリーの世話のためアーニャの主な居場所になる。</p>
+                        </div>
+                    </article>
+
+                    <!-- 04 Utility Room -->
+                    <article class="location-card location-card--wide" data-loc="utility" style="--loc-color: #f7d358;">
+                        <div class="loc-card-bar">
+                            <span class="loc-bar-tag">AREA 04</span>
+                            <span class="loc-bar-code">UTILITY ROOM</span>
+                        </div>
+                        <div class="location-info">
+                            <span class="loc-ghost-num" aria-hidden="true">04</span>
+                            <h4><span class="loc-en-title">UTILITY ROOM</span><span class="loc-ja-title">作業室</span></h4>
+                            <p>凍結ポッドや斧が保管されている区画。墜落後はスウォンジーが警備に専念し、誰も中に入れようとしなかった。</p>
+                        </div>
+                    </article>
+
+                    <!-- 05 Cargo Hold -->
+                    <article class="location-card location-card--wide" data-loc="cargo" style="--loc-color: #d00614;">
+                        <div class="loc-card-bar">
+                            <span class="loc-bar-tag">AREA 05</span>
+                            <span class="loc-bar-code">CARGO HOLD</span>
+                        </div>
+                        <div class="location-info">
+                            <span class="loc-ghost-num" aria-hidden="true">05</span>
+                            <h4><span class="loc-en-title">CARGO HOLD</span><span class="loc-ja-title">貨物室</span></h4>
+                            <p>元々は秘密扱いの荷物が収められていた場所。船員たちは何が積まれているのか知らされていない。</p>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Minimal Downward Lead-In Cue to Section 05 (Main Archive) -->
+                <div class="world-main-lead" id="world-main-lead">
+                    <button type="button" class="world-main-cta" id="world-main-cta" aria-label="下へスクロールしてメインアーカイブへ進む">
+                        <span class="wml-tail-text">SCROLL DOWN TO ENTER THE MAIN ARCHIVE</span>
+                        <svg class="wml-tail-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M12 3V19M12 19L5 12M12 19L19 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- Gallery Trigger Section -->
+        <section id="gallery-trigger" class="interactive-spacer">
+            <h2 style="display: none;">Interactive Gallery</h2>
+            <p style="display: none;">↓ Scroll & Click Images ↓</p>
+        </section>
+    </main>
+
+    <!-- Relationship Chart Container -->
+    <div id="correlation-chart" class="correlation-overlay" style="display: none;">
+        <div class="chart-container">
+            <div class="chart-lines">
+                <svg id="relationship-svg">
+                    <defs></defs>
+                </svg>
+            </div>
+
+            <div class="chart-grid">
+                <div class="char-node jimmy" id="char-jimmy">
+                    <div class="char-visual"><img src="img/ジミー.webp" alt="Jimmy"></div>
+                    <div class="char-content">
+                        <h3>ジミー <span class="role">副操縦士</span></h3>
+                        <p class="char-note">責任を果たす覚悟</p>
+                    </div>
+                </div>
+
+                <div class="char-node curly" id="char-curly">
+                    <div class="char-visual"><img src="img/カーリー.jpeg" alt="Curly"></div>
+                    <div class="char-content">
+                        <h3>カーリー <span class="role">船長</span></h3>
+                        <p class="char-note">墜落の中心人物</p>
+                    </div>
+                </div>
+
+                <div class="char-node anya" id="char-anya">
+                    <div class="char-visual"><img src="img/アーニャ.PNG" alt="Anya"></div>
+                    <div class="char-content">
+                        <h3>アーニャ <span class="role">医療担当</span></h3>
+                        <p class="char-note">精神的な限界</p>
+                    </div>
+                </div>
+
+                <div class="char-node swansea" id="char-swansea">
+                    <div class="char-visual"><img src="img/スウォンジー.webp" alt="Swansea"></div>
+                    <div class="char-content">
+                        <h3>スウォンジー <span class="role">メカニック</span></h3>
+                        <p class="char-note">冷淡なリアリスト</p>
+                    </div>
+                </div>
+
+                <div class="char-node daisuke" id="char-daisuke">
+                    <div class="char-visual"><img src="img/ダイスケ.webp" alt="Daisuke"></div>
+                    <div class="char-content">
+                        <h3>ダイスケ <span class="role">インターン生</span></h3>
+                        <p class="char-note">危うい純粋さ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reveal Animation Container -->
+    <div id="reveal-container" class="correlation-overlay" style="display: none;">
+        <div class="reveal-wrapper">
+            <!-- Layers (To be provided by user) -->
+            <img src="img/差し替え用/[衝突から２ヶ月　b-1]-02 ベース.png" class="reveal-layer layer-base" alt="Base Layer">
+            <img src="img/差し替え用/[衝突から２ヶ月　b-1]-02 アーニャ.png" class="reveal-layer layer-anya" alt="Anya Layer">
+            <img src="img/差し替え用/[衝突から２ヶ月　b-1]-02 カーリー.png" class="reveal-layer layer-curly" alt="Curly Layer">
+        </div>
+    </div>
+
+    <!-- Image Gallery Overlay -->
+    <div id="image-gallery-overlay" class="correlation-overlay" style="display: none;">
+        <div class="image-wrapper">
+            <img id="main-gallery-img" src="" alt="Gallery Image">
+        </div>
+    </div>
+
+    <!-- System Failure Overlay -->
+    <div id="system-failure-overlay">
+        <div class="failure-content">
+            <div class="failure-line">システム障害</div>
+            <div class="failure-line">システム障害</div>
+            <div class="failure-line">システム障害</div>
+            <div class="failure-line">システム障害</div>
+            <div class="failure-line">システム障害</div>
+        </div>
+    </div>
+
+    <!-- Frost Effect Overlay -->
+    <!-- Removed as requested -->
+
+    <!-- Timeline Navigation -->
+    <nav id="timeline-nav" class="timeline-nav"></nav>
+
+    <!-- Bottom Timeline Chart -->
+    <div id="timeline-chart-container" class="timeline-chart-container">
+        <div class="timeline-handle"><span>TIMELINE</span></div>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="script.js?v=20261204-4"></script>
+</body>
+
+</html>

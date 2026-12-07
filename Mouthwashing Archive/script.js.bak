@@ -1,0 +1,1572 @@
+// Hybrid System: Standard Images in Particle Space
+document.addEventListener('DOMContentLoaded', () => {
+    // Configuration
+    const CONFIG = {
+        starCount: 3000,  // Reduced from 5000 for better performance
+        colors: [0x5D3FD3, 0xffffff, 0xA78BFA, 0x33CCFF], // Purple, White, Light Purple, Cyan
+    };
+
+    // --- GSAP ScrollTrigger Reveals ---
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Fade in sections
+    gsap.utils.toArray('.text-section, .intro-section').forEach(section => {
+        gsap.from(section, {
+            scrollTrigger: {
+                trigger: section,
+                start: "top 80%",
+                toggleActions: "play none none none"
+            },
+            opacity: 0,
+            y: 50,
+            duration: 1.2,
+            ease: "power3.out"
+        });
+    });
+
+    // Stagger character cards
+    gsap.from('.char-card', {
+        scrollTrigger: {
+            trigger: '.character-grid',
+            start: "top 85%"
+        },
+        opacity: 0,
+        y: 40,
+        stagger: 0.2,
+        duration: 1,
+        ease: "back.out(1.7)"
+    });
+
+    // Card Tilt Effect
+    document.querySelectorAll('.char-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = (y - centerY) / 10;
+            const rotateY = (centerX - x) / 10;
+
+            gsap.to(card, {
+                rotateX: rotateX,
+                rotateY: rotateY,
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        });
+
+        card.addEventListener('mouseleave', () => {
+            gsap.to(card, {
+                rotateX: 0,
+                rotateY: 0,
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        });
+    });
+
+    // Hamburger Menu Logic
+    const menuBtn = document.querySelector('.hamburger-menu');
+    const navOverlay = document.querySelector('.nav-overlay');
+
+    if (menuBtn && navOverlay) {
+        menuBtn.addEventListener('click', () => {
+            menuBtn.classList.toggle('active');
+            navOverlay.classList.toggle('active');
+        });
+    }
+
+    // --- Slide Configuration ---
+    const SLIDES = [
+        // 1. 衝突まで0日
+        { type: 'image', url: 'img/[衝突まで0日　a-6]-01.png', label: '衝突まで0日', color: '#89cfe0', timeVal: 6, viewpoint: '???', description: '緊急警告！前方1.9天文単位軌道上の天体と衝突する見込み' },
+        // 2. 衝突から2ヶ月
+        { type: 'html', elementId: 'reveal-container', label: '衝突から2ヶ月', color: '#f7d358', timeVal: 11, viewpoint: 'ジミー', description: '泡だらけの船内を探索しスキャナーを入手にて貨物室を開ける' },
+        // 3. 衝突まで7日
+        { type: 'image', url: 'img/[衝突まで7日　a-1]-03.png', label: '衝突まで7日', color: '#89cfe0', timeVal: 1, viewpoint: 'ジミー', description: '医務室でカーリーがカウンセリングをする' },
+        // 4. 衝突から2ヶ月 (Duplicate label in user text "衝突から2ヶ月2" but label in code is same? Code has "衝突から2ヶ月" at #2 and #4? No, #4 is "b-2".)
+        // User text says: "衝突から2ヶ月2 貨物室に積まれているのは全てマウスウォッシュだった"
+        { type: 'image', url: 'img/[衝突から２ヶ月　b-2]-04.png', label: '衝突から2ヶ月', color: '#f7d358', timeVal: 12, viewpoint: 'ジミー', description: '貨物室に積まれているのは全てマウスウォッシュだった' },
+        // 5. 衝突まで6日
+        { type: 'image', url: 'img/[衝突まで6日　a-2]-05.png', label: '衝突まで6日', color: '#89cfe0', timeVal: 2, viewpoint: 'ジミー', description: 'カーリーのための誕生会でみんなに解雇通知を伝える' },
+        // 6. 衝突から3ヶ月
+        { type: 'image', url: 'img/[衝突から3ヶ月　b-3]-06.png', label: '衝突から3ヶ月', color: '#f7d358', timeVal: 13, viewpoint: 'ジミー', description: '重い空気の中、カーリーに鎮痛剤を与える' },
+        // 7. 責任を果たせ
+        { type: 'image', url: 'img/[責任を果たせc-5]_07.png', label: '責任を果たせ', color: '#d00614', timeVal: 25, viewpoint: 'ジミー', description: 'ケーキを切り分ける' },
+        // 8. 衝突から4ヶ月
+        { type: 'image', url: 'img/[衝突から4ヶ月　b-4]-08.png', label: '衝突から4ヶ月', color: '#f7d358', timeVal: 14, viewpoint: 'ジミー', description: '船員を確かめ船長としての責任を果たそうとする' },
+        // 9. 審判まで6時間
+        { type: 'image', url: 'img/[審判まで6時間　c-3]-09.png', label: '審判まで6時間', color: '#d00614', timeVal: 23, viewpoint: 'ジミー', description: 'コックピットに激怒したスウォンジーが斧を持って乗り込んでくる' },
+        // 10. 衝突まで2日
+        { type: 'image', url: 'img/[衝突まで2日　a-3]_ 10.png', label: '衝突まで2日', color: '#89cfe0', timeVal: 3, viewpoint: 'ジミー', description: '夜時間にアーニャとカーリーがラウンジで話している' },
+        // 11. 衝突から5ヶ月
+        { type: 'image', url: 'img/[衝突から5ヶ月　b-5]-11.png', label: '衝突から5ヶ月', color: '#f7d358', timeVal: 15, viewpoint: 'ジミー', description: '医務室に閉じこもったアーニャの元へ行くために作業室の通気孔を目指す' },
+        // 12. 審判まで8時間
+        { type: 'image', url: 'img/[審判まで8時間　c-1]-12.png', label: '審判まで8時間', color: '#d00614', timeVal: 21, viewpoint: 'ジミー', description: 'ダイスケが瀕死の大怪我 取得 マウスウォッシュ' },
+        // 13. 衝突から5ヶ月 (User: 5ヶ月2)
+        { type: 'image', url: 'img/[衝突から5ヶ月　b-6]-13.png', label: '衝突から5ヶ月', color: '#f7d358', timeVal: 16, viewpoint: 'ジミー', description: '消毒液カクテルでスウォンジーを眠らせ作業室の通気孔から医務室へ' },
+        // 14. 衝突まで1日
+        { type: 'image', url: 'img/[衝突まで1日　a-4]_ 14.png', label: '衝突まで1日', color: '#89cfe0', timeVal: 4, viewpoint: 'ジミー', description: 'コックピットでアーニャが蹲っている コース上に異常な軌道の小惑星を検知' },
+        // 15. 審判まで6時間 (User: 審判まで6時間2)
+        { type: 'image', url: 'img/[審判まで6時間　c-2]-15.png', label: '審判まで6時間', color: '#d00614', timeVal: 22, viewpoint: 'ジミー', description: 'スウォンジーがダイスケを介錯' },
+        // 16. 衝突まで0日 (User: 衝突まで0日2)
+        { type: 'image', url: 'img/[衝突まで0日　a-5]_ 16.png', label: '衝突まで0日', color: '#89cfe0', timeVal: 5, viewpoint: 'ジミー', description: '衝突を前にしてジミーが「俺がなんとかする」 システム障害', altUrl: 'img/衝突まで0日-2＋α.png', useTextLoop: true },
+        // 17. 審判まで1時間
+        { type: 'image', url: 'img/[審判まで1時間　c-6]-17.png', label: '審判まで1時間', color: '#d00614', timeVal: 26, viewpoint: 'ジミー', description: 'カーリーの左脚をごちそうとし切り分ける' },
+        // 18. 責任を果たせ (User: 責任を果たせ2)
+        { type: 'image', url: 'img/[責任を果たせc-4]_18.png', label: '責任を果たせ', color: '#d00614', timeVal: 24, viewpoint: 'ジミー', description: '墓場でスウォンジーと対峙 作業室で銃殺' },
+        // 19. 責任を果たせ (User: 3)
+        { type: 'image', url: 'img/[責任を果たせc-7]_19.png', label: '責任を果たせ', color: '#d00614', timeVal: 27, viewpoint: 'ジミー', description: 'テレビの中の宇宙でカーリーに謝罪する' },
+        // 21. 審判まで0時間
+        { type: 'image', url: 'img/[審判まで0時間　c-9]-21.png', label: '審判まで0時間', color: '#d00614', timeVal: 29, viewpoint: 'ジミー', description: 'カーリーを凍結ポッドに入れ、拳銃自殺' }
+    ];
+
+
+
+    const state = {
+        currentIndex: 0,
+        isAnimating: false,
+        altImageTimer: null,
+        loopTimer: null
+    };
+
+    // ... (Scene Setup Code) ...
+
+    // --- Interaction ---
+    function navigateSlide(dir = 1) {
+        if (state.isAnimating) return;
+        state.isAnimating = true;
+
+        const currentSlide = SLIDES[state.currentIndex];
+
+        // Transition OUT
+        if (currentSlide.type === 'image') {
+            if (imageMesh) {
+                gsap.to(imageMesh.material, {
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => advanceSlide(dir)
+                });
+            } else {
+                advanceSlide(dir);
+            }
+        } else if (currentSlide.type === 'html') {
+            const el = document.getElementById(currentSlide.elementId);
+            if (el) {
+                // Clear inline opacity so CSS transition takes over
+                el.style.opacity = '';
+                el.classList.remove('active');
+                // Wait for CSS transition (0.5s)
+                setTimeout(() => advanceSlide(dir), 500);
+            } else {
+                advanceSlide(dir);
+            }
+        }
+
+        // Push stars back for effect
+        gsap.to(starSystem.position, { z: starSystem.position.z - 50, duration: 0.5, yoyo: true, repeat: 1 });
+    }
+
+    function advanceSlide(dir) {
+        // Handle negative modulo correctly
+        state.currentIndex = (state.currentIndex + dir + SLIDES.length) % SLIDES.length;
+        showSlide(state.currentIndex, true);
+    }
+
+    // Three.js Scene Setup
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050510, 0.0005); // Deep space fog (reduced density for better visibility)
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 3000);
+    camera.position.z = 800;
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+
+    let container = document.querySelector('.slideshow-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.classList.add('slideshow-container');
+        document.body.appendChild(container);
+    }
+    container.innerHTML = '';
+
+    // Fullscreen Layout
+    container.style.height = '100vh';
+    container.style.width = '100%';
+    container.style.margin = '0';
+    container.style.position = 'fixed';
+    container.style.top = '0';
+    container.style.left = '0';
+    container.style.zIndex = '-1'; // Background layer
+    container.appendChild(renderer.domElement);
+
+    // --- 1. Background Particle System (Stars) ---
+    const starGeometry = new THREE.BufferGeometry();
+    const starPositions = [];
+    const starColors = [];
+    const colorObj = new THREE.Color();
+
+    for (let i = 0; i < CONFIG.starCount; i++) {
+        const x = (Math.random() - 0.5) * 3000;
+        const y = (Math.random() - 0.5) * 3000;
+        const z = (Math.random() - 0.5) * 3000;
+        starPositions.push(x, y, z);
+        const colorHex = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+        colorObj.setHex(colorHex);
+        starColors.push(colorObj.r, colorObj.g, colorObj.b);
+    }
+
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('color', new THREE.Float32BufferAttribute(starColors, 3));
+
+    const starMaterial = new THREE.PointsMaterial({
+        size: 1.5, vertexColors: true, transparent: true, opacity: 0.8, sizeAttenuation: true
+    });
+
+    const starSystem = new THREE.Points(starGeometry, starMaterial);
+    scene.add(starSystem);
+
+    // --- 1.1 Space Dust (Atmosphere) ---
+    const dustGeometry = new THREE.BufferGeometry();
+    const dustPositions = [];
+    for (let i = 0; i < 100; i++) {  // Reduced from 200 for better performance
+        dustPositions.push(
+            (Math.random() - 0.5) * 2000,  // X: -1000 ~ +1000
+            Math.random() * 800 + 200,     // Y: 200 ~ 1000 (upper portion only)
+            (Math.random() - 0.5) * 2000   // Z: -1000 ~ +1000
+        );
+    }
+    dustGeometry.setAttribute('position', new THREE.Float32BufferAttribute(dustPositions, 3));
+    const dustMaterial = new THREE.PointsMaterial({
+        size: 5,  // Reduced from 8 to 5 for less obstruction
+        color: 0x33CCFF,
+        transparent: true,
+        opacity: 0.08,  // Reduced from 0.1 for better card visibility
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true
+    });
+    const dustSystem = new THREE.Points(dustGeometry, dustMaterial);
+    scene.add(dustSystem);
+
+
+    // --- 2. Slide Management ---
+    const loader = new THREE.TextureLoader();
+    let imageMesh = null;
+
+    // Load textures for image slides
+    const loadPromises = SLIDES.map(slide => {
+        if (slide.type === 'image') {
+            return new Promise(resolve => {
+                loader.load(slide.url,
+                    (tex) => {
+                        tex.minFilter = THREE.LinearFilter;
+                        slide.texture = tex;
+                        resolve();
+                    },
+                    undefined,
+                    (err) => {
+                        console.warn('Failed to load texture:', slide.url, err);
+                        resolve(); // Resolve anyway to prevent hanging
+                    }
+                );
+            });
+        }
+        return Promise.resolve();
+    });
+
+    loadPromises.forEach(p => p.then(() => { })); // Just to ensure they start loading
+    Promise.all(loadPromises).then(() => {
+        showSlide(0); // Initial load
+    });
+
+
+    function showSlide(index, animate = false) {
+        // Validation
+        if (index < 0 || index >= SLIDES.length) return;
+
+        state.currentIndex = index; // Sync state
+        // Clear timer on slide change
+        if (state.altImageTimer) {
+            clearTimeout(state.altImageTimer);
+            state.altImageTimer = null;
+        }
+
+        const slide = SLIDES[index];
+
+        // Hide any existing active HTML overlays
+        document.querySelectorAll('.correlation-overlay.active').forEach(el => {
+            el.classList.remove('active');
+            el.style.display = 'none';
+        });
+
+        // Hide Failure Overlay
+        const failOverlay = document.getElementById('system-failure-overlay');
+        if (failOverlay) failOverlay.classList.remove('active');
+
+        updateTimeline(index); // Update sidebar navigation
+        updateBottomChart(index); // Update bottom chart
+
+        // Update Sidebar Header with Current Slide Title
+        const sidebarHeader = document.querySelector('.sidebar-header h3');
+        if (sidebarHeader) {
+            sidebarHeader.textContent = slide.label || 'CHRONOLOGY';
+        }
+
+        // Update Slide Indicator (Top Left)
+        // Note: slide-indicator is now a container. We target #slide-title for the label.
+        const indicatorContainer = document.getElementById('slide-indicator');
+        const titleEl = document.getElementById('slide-title');
+        const viewpointEl = document.getElementById('viewpoint-val');
+        const descEl = document.getElementById('slide-desc');
+
+        if (indicatorContainer && titleEl) {
+            if (slide.label) {
+                indicatorContainer.style.color = slide.color || '#ffffff';
+                indicatorContainer.classList.add('active');
+
+                // Update Title
+                typewriter(titleEl, slide.label);
+
+                // Update Meta Info
+                if (viewpointEl) viewpointEl.textContent = slide.viewpoint || '';
+                if (descEl) descEl.textContent = slide.description || '';
+
+            } else {
+                indicatorContainer.classList.remove('active');
+            }
+        }
+
+        // Timeline Handle Visibility (Only show when Chart Slide is active)
+        const handle = document.querySelector('.timeline-handle');
+        if (handle) {
+            // Check if current slide is the Chart/Overlay slide (index 1 or type html)
+            if (slide.type === 'html' || index === 1) {
+                handle.classList.add('visible');
+            } else {
+                handle.classList.remove('visible');
+            }
+        }
+
+        // Logic depends on type
+        if (slide.type === 'image') {
+            createImagePlane(slide.texture, animate);
+
+            // --- Delayed Alt Image Swap ---
+            if (state.altImageTimer) clearTimeout(state.altImageTimer);
+            if (state.loopTimer) clearTimeout(state.loopTimer);
+
+            if (slide.altUrl) {
+                state.altImageTimer = setTimeout(() => {
+                    console.log('Timer fired. Checking index:', state.currentIndex, 'vs', index);
+                    // Check if we are still on the same slide
+                    if (state.currentIndex !== index) return;
+
+                    const loader = new THREE.TextureLoader();
+
+                    // Preload alt image
+                    loader.load(slide.altUrl, (altTex) => {
+                        if (state.currentIndex !== index) return;
+                        altTex.minFilter = THREE.LinearFilter;
+
+                        // Helper to swap texture
+                        const swap = (tex, duration, callback) => {
+                            if (!imageMesh) return;
+                            gsap.to(imageMesh.material, {
+                                opacity: 0,
+                                duration: 0.5,
+                                onComplete: () => {
+                                    imageMesh.material.map = tex;
+                                    imageMesh.material.needsUpdate = true;
+                                    gsap.to(imageMesh.material, {
+                                        opacity: 1,
+                                        duration: 0.5,
+                                        onComplete: () => {
+                                            if (callback) callback();
+                                        }
+                                    });
+                                }
+                            });
+                        };
+
+                        // 1. Swap to Alt Texture
+                        swap(altTex, 0.5, () => {
+                            // 2. Check for Text Loop Flag
+                            if (slide.useTextLoop) {
+                                const overlay = document.getElementById('system-failure-overlay');
+                                if (overlay) {
+                                    const runLoop = () => {
+                                        if (state.currentIndex !== index) {
+                                            overlay.classList.remove('active');
+                                            return;
+                                        }
+
+                                        // Show Text Overlay (1s)
+                                        overlay.classList.add('active');
+
+                                        state.loopTimer = setTimeout(() => {
+                                            if (state.currentIndex !== index) {
+                                                overlay.classList.remove('active');
+                                                return;
+                                            }
+
+                                            // Hide Text Overlay (5s) -> Reveal Image underneath
+                                            overlay.classList.remove('active');
+
+                                            state.loopTimer = setTimeout(() => {
+                                                runLoop(); // Recurse
+                                            }, 5000); // 5s wait
+
+                                        }, 700); // 0.7s duration
+                                    };
+                                    runLoop(); // Start loop
+                                }
+                            }
+                        });
+
+                    }, undefined, (err) => console.error('Loop texture load error:', err));
+                }, 5000); // 5 seconds initial delay
+            }
+
+        } else if (slide.type === 'html') {
+            // Remove WebGL mesh if it exists
+            if (imageMesh) {
+                scene.remove(imageMesh);
+                imageMesh.geometry.dispose();
+                imageMesh.material.dispose();
+                imageMesh = null;
+            }
+        }
+
+
+
+        // --- Atmosphere/Mode Check ---
+        const isCritical = slide.color === '#d00614';
+        const isSunset = slide.color === '#f7d358';
+
+        if (isCritical) {
+            document.body.classList.add('mode-critical');
+            document.body.classList.remove('mode-sunset');
+            // Tween particles to Red
+            gsap.to(dustSystem.material.color, {
+                r: 1, g: 0.1, b: 0.1,
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+            gsap.to(dustSystem.material, {
+                opacity: 0.12,  // Low opacity for clear card visibility
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+            // Also tint the stars red for full effect
+            gsap.to(starSystem.material.color, {
+                r: 1, g: 0.1, b: 0.1,
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+        } else if (isSunset) {
+            document.body.classList.remove('mode-critical');
+            document.body.classList.add('mode-sunset');
+            // Tween particles to a Reddish Sunset (Apocalyptic)
+            gsap.to(dustSystem.material.color, {
+                r: 1, g: 0.15, b: 0.05, // Stronger red/orange for apocalypse
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+            gsap.to(dustSystem.material, {
+                opacity: 0.08, // Reduced from 0.15 to ensure cards are readable
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+            // Also tint the stars for full effect (Apocalyptic Red)
+            gsap.to(starSystem.material.color, {
+                r: 1, g: 0.15, b: 0.05,
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+        } else {
+            document.body.classList.remove('mode-critical');
+            document.body.classList.remove('mode-sunset');
+            // Tween particles back to Cyan (default #00ffff)
+            gsap.to(dustSystem.material.color, {
+                r: 0, g: 1, b: 1,
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+            gsap.to(dustSystem.material, {
+                opacity: 0.08, // Very low opacity for default mode
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+            // Reset stars to White (Original Colors)
+            gsap.to(starSystem.material.color, {
+                r: 1, g: 1, b: 1,
+                duration: 2.0,
+                ease: 'power2.inOut'
+            });
+        }
+
+
+        // Show HTML
+        const el = document.getElementById(slide.elementId);
+        if (el) {
+            el.style.display = 'flex'; // Ensure visibility
+            // Force reflow
+            void el.offsetWidth;
+            el.classList.add('active');
+
+            // Draw relationships if this is the correlation chart
+            // Draw relationships if this is the correlation chart
+            if (slide.elementId === 'correlation-chart') {
+                setTimeout(() => {
+                    drawRelationships();
+                }, 100);
+            } else if (slide.elementId === 'reveal-container') {
+                // Reset opacities
+                gsap.set('.layer-anya', { opacity: 0 });
+                gsap.set('.layer-curly', { opacity: 0 });
+
+                // Reveal Animation Sequence: 1s wait -> Anya -> 1s wait -> Curly
+                const tl = gsap.timeline({ delay: 0.5 });
+                tl.to('.layer-anya', { opacity: 1, duration: 1, ease: 'power2.out' })
+                    .to('.layer-curly', { opacity: 1, duration: 1, ease: 'power2.out' }, "+=1.0");
+            }
+
+            state.isAnimating = false; // Animation handled by CSS transition
+            // But we should probably lock it for the duration? separate timeout?
+            // CSS transition is 0.5s.
+            setTimeout(() => { state.isAnimating = false; }, 500);
+        }
+    }
+
+
+    let typewriterTimeout = null;
+    function typewriter(element, text, speed = 100) {
+        if (typewriterTimeout) clearTimeout(typewriterTimeout);
+        element.textContent = '';
+        let i = 0;
+
+        function type() {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+                typewriterTimeout = setTimeout(type, speed);
+            }
+        }
+        type();
+    }
+
+
+    function createImagePlane(texture, animate = false) {
+        // Remove old mesh if exists
+        if (imageMesh) {
+            scene.remove(imageMesh);
+            imageMesh.geometry.dispose();
+            imageMesh.material.dispose();
+        }
+
+        if (!texture) return;
+
+        const aspect = texture.image.width / texture.image.height;
+        const vFOV = camera.fov * Math.PI / 180;
+        const visibleHeight = 2 * Math.tan(vFOV / 2) * 800; // z=800
+        const height = visibleHeight * 0.85;
+        const width = height * aspect;
+
+        const geometry = new THREE.PlaneGeometry(width, height);
+        const material = new THREE.MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            opacity: animate ? 0 : 1, // Start visible if not animating
+            side: THREE.DoubleSide,
+            depthTest: false,
+            depthWrite: false,
+            fog: false
+        });
+
+        imageMesh = new THREE.Mesh(geometry, material);
+        imageMesh.renderOrder = 999;
+        imageMesh.position.y = -20; // Adjusted from -100 to ensure visibility
+        scene.add(imageMesh);
+
+        console.log(`createImagePlane: Mesh created`, { animate, y: imageMesh.position.y, opacity: imageMesh.material.opacity });
+
+        if (animate) {
+            gsap.to(imageMesh.material, {
+                opacity: 1,
+                duration: 1,
+                onComplete: () => { state.isAnimating = false; }
+            });
+            gsap.from(imageMesh.position, { z: -200, duration: 1.5, ease: "power2.out" });
+        } else {
+            // Only apply scroll-based opacity for the initial slide (index 0)
+            if (state.currentIndex === 0) {
+                onScroll();
+            }
+            state.isAnimating = false;
+        }
+    }
+
+
+    // --- 3. Relationship Chart Logic (Updated) ---
+    // Embedded precise data from reference image
+    const relationshipData = {
+        "ジミー": [
+            { "target": "スウォンジー", "quote": "何の作業だ？中はどうなっている？", "label": "[知りたい]", "direction": "start-to-end" }, // Arrow from Swansea to Jimmy actually? No, Jimmy to Swansea: "Don't touch"
+            // Wait, let's look at image again.
+            // Image: Jimmy -> Swansea (Green): "[信頼してない] 誰にも作業室はイジらせん。とっととカーリーとカタをつける"
+            // Image: Swansea -> Jimmy (Yellow): "[知りたい] 何の作業だ？... ?"
+            { "target": "カーリー", "quote": "言うだろ、痛みは生きてる証拠って", "label": "[介抱]", "color": "#8ec883" },
+            { "target": "アーニャ", "quote": "誰だって肩書きに見合った働きが必要だ、看護師アーニャ", "label": "[嫌味]", "color": "#8ec883" },
+            { "target": "スウォンジー", "quote": "誰にも作業室はイジらせん。\nとっととカーリーとカタをつける", "label": "[信頼してない]", "color": "#8ec883" },
+            { "target": "ダイスケ", "quote": "あまりスウォンジーにいじめられるなよ", "label": "[気遣い]", "color": "#8ec883" }
+        ],
+        "アーニャ": [
+            { "target": "カーリー", "quote": "どうしてカーリーはあんなことを？", "label": "[疑問]", "color": "#89cfe0" },
+            { "target": "ジミー", "quote": "本当に頼りになりますから", "label": "[信じなくては]", "color": "#89cfe0" }
+        ],
+        "スウォンジー": [
+            { "target": "ジミー", "quote": "何の作業だ？中はどうなっている？", "label": "[知りたい]", "color": "#f7d358" },
+            { "target": "ダイスケ", "quote": "オツムに大怪我して生まれてきたのかこのクソガキ！", "label": "[無慈悲]", "color": "#f7d358" }
+        ],
+        "ダイスケ": [
+            { "target": "スウォンジー", "quote": "口ほど悪い方じゃありません、\nまは一流のメカニックなんです！", "label": "[尊敬]", "color": "#dc7b9a" }
+        ],
+        "カーリー": []
+    };
+
+    const nameMapping = {
+        "カーリー": "curly",
+        "ジミー": "jimmy",
+        "アーニャ": "anya",
+        "スウォンジー": "swansea",
+        "ダイスケ": "daisuke"
+    };
+
+    function initRelationshipChart() {
+        setTimeout(drawRelationships, 500);
+    }
+
+    function drawRelationships() {
+        const overlay = document.getElementById('correlation-chart');
+        const svg = document.getElementById('relationship-svg');
+        if (!svg || !overlay) return;
+
+        svg.innerHTML = '';
+        // Add Marker definitions
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        svg.appendChild(defs);
+
+        const container = overlay.querySelector('.chart-container');
+        const parentRect = container.getBoundingClientRect();
+
+        const nodesPos = {};
+        document.querySelectorAll('.char-node').forEach(node => {
+            const rect = node.getBoundingClientRect();
+            // Calculate center relative to container
+            nodesPos[node.id.replace('char-', '')] = {
+                x: rect.left - parentRect.left + rect.width / 2,
+                y: rect.top - parentRect.top + rect.height / 2,
+                w: rect.width,
+                h: rect.height,
+                id: node.id
+            };
+        });
+
+        // Draw Lines
+        Object.keys(relationshipData).forEach(sourceName => {
+            const sourceId = nameMapping[sourceName];
+            relationshipData[sourceName].forEach(rel => {
+                const targetId = nameMapping[rel.target];
+                if (nodesPos[sourceId] && nodesPos[targetId]) {
+                    drawLine(svg, nodesPos[sourceId], nodesPos[targetId], rel, sourceId, targetId);
+                }
+            });
+        });
+    }
+
+    function drawLine(svg, start, end, data, sourceId, targetId) {
+        const color = data.color || '#ccc';
+
+        // Offset for bidirectional lines
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const len = Math.sqrt(dx * dx + dy * dy);
+
+        // Perpendicular offset to separate bidirectional arrows
+        let offsetX = 0, offsetY = 0;
+        const offsetAmount = 15;
+
+        // Check if there's a reverse relationship
+        const reverseExists = relationshipData[data.target]?.some(r =>
+            nameMapping[r.target] === sourceId
+        );
+
+        if (reverseExists) {
+            // Offset perpendicular to line direction
+            offsetX = (-dy / len) * offsetAmount;
+            offsetY = (dx / len) * offsetAmount;
+        }
+
+        const x1 = start.x + offsetX;
+        const y1 = start.y + offsetY;
+        const x2 = end.x + offsetX;
+        const y2 = end.y + offsetY;
+
+        // Straight line
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        line.setAttribute('stroke', color);
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('stroke-dasharray', '8,5');
+
+        // Arrowhead
+        const markerId = `arrow-${sourceId}-${targetId}-${Date.now()}`;
+        const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+        marker.setAttribute('id', markerId);
+        marker.setAttribute('markerWidth', '12');
+        marker.setAttribute('markerHeight', '12');
+        marker.setAttribute('refX', '10');
+        marker.setAttribute('refY', '6');
+        marker.setAttribute('orient', 'auto');
+        marker.setAttribute('markerUnits', 'userSpaceOnUse');
+        const mPath = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        mPath.setAttribute('points', '0,0 12,6 0,12');
+        mPath.setAttribute('fill', color);
+        marker.appendChild(mPath);
+        svg.querySelector('defs').appendChild(marker);
+
+        line.setAttribute('marker-end', `url(#${markerId})`);
+        svg.appendChild(line);
+
+        // Text label position: midpoint of line, offset slightly
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+
+        // Offset text perpendicular to line for readability
+        const textOffsetX = (-dy / len) * 25;
+        const textOffsetY = (dx / len) * 25;
+
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.setAttribute('class', 'line-quote-group');
+
+        const labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        labelText.setAttribute('x', midX + textOffsetX);
+        labelText.setAttribute('y', midY + textOffsetY);
+        labelText.setAttribute('text-anchor', 'middle');
+        labelText.setAttribute('fill', '#fff');
+        labelText.setAttribute('class', 'line-quote-text');
+        labelText.setAttribute('font-size', '13px');
+
+        // Split text by lines
+        const lines = (data.label + '\n' + data.quote).split('\n');
+
+        lines.forEach((lineText, i) => {
+            const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+            tspan.textContent = lineText;
+            tspan.setAttribute('x', midX + textOffsetX);
+            tspan.setAttribute('dy', i === 0 ? '0' : '16');
+            if (i === 0) {
+                tspan.setAttribute('font-weight', 'bold');
+            }
+            labelText.appendChild(tspan);
+        });
+
+        group.appendChild(labelText);
+        svg.appendChild(group);
+    }
+
+    function resetHighlights() {
+        document.querySelectorAll('.char-node').forEach(node => {
+            node.classList.remove('highlight', 'dimmed');
+        });
+    }
+
+    initRelationshipChart();
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        if (SLIDES[state.currentIndex].type === 'html') {
+            drawRelationships();
+        }
+    });
+
+    // Global Click Handler
+    window.addEventListener('click', (e) => {
+        const currentSlide = SLIDES[state.currentIndex];
+        if (currentSlide.type === 'html') {
+            const el = document.getElementById(currentSlide.elementId);
+            const isClickOnNode = e.target.closest('.char-node');
+            const isClickOnLine = e.target.closest('.relationship-group');
+            const isClickInsideChart = e.target.closest('.chart-container');
+
+            if (el && el.classList.contains('active')) {
+                if (isClickInsideChart && !isClickOnNode && !isClickOnLine) {
+                    navigateSlide(1);
+                }
+            }
+        } else {
+            if (imageMesh && imageMesh.material.opacity > 0.5) {
+                navigateSlide(1);
+            }
+        }
+    });
+
+    // --- Animation Loop ---
+    let isAnimating = true;
+    let animationFrameId = null;
+
+    function animate() {
+        if (!isAnimating) return;
+
+        animationFrameId = requestAnimationFrame(animate);
+        starSystem.rotation.y += 0.0002;
+        starSystem.rotation.x += 0.00005;
+
+        dustSystem.rotation.y -= 0.0004; // Different speed for depth
+        dustSystem.rotation.z += 0.0001;
+
+        if (imageMesh) {
+            // Subtle breathing effect
+            const time = Date.now() * 0.001;
+            imageMesh.rotation.y = Math.sin(time) * 0.03;
+            imageMesh.rotation.x = Math.cos(time) * 0.02;
+            imageMesh.position.y = Math.sin(time * 0.5) * 10; // Base position 0 + breathing effect
+        } else {
+            // Apply effect to ALL active HTML slides
+            const activeOverlay = document.querySelector('.correlation-overlay.active');
+            if (activeOverlay) {
+                const time = Date.now() * 0.001;
+                const wrapper = activeOverlay.querySelector('.reveal-wrapper') || activeOverlay.querySelector('.chart-container');
+                if (wrapper) {
+                    const rotY = Math.sin(time) * 2.0; // deg
+                    const rotX = Math.cos(time) * 1.5; // deg
+                    const posY = Math.sin(time * 0.5) * 10; // px
+                    wrapper.style.transform = `translateY(${posY}px) rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+
+                    // Parallax for Reveal Layers specifically
+                    if (activeOverlay.id === 'reveal-container') {
+                        const anya = wrapper.querySelector('.layer-anya');
+                        const curly = wrapper.querySelector('.layer-curly');
+                        if (anya) {
+                            anya.style.transform = `translate(-50%, -50%) translateX(${Math.sin(time * 0.7) * 10}px) translateY(${Math.cos(time * 0.8) * 5}px)`;
+                        }
+                        if (curly) {
+                            curly.style.transform = `translate(-50%, -50%) translateX(${Math.cos(time * 0.6) * 15}px) translateY(${Math.sin(time * 0.9) * 8}px)`;
+                        }
+                    }
+                }
+            }
+        }
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    // --- Performance Optimization: Stop animation when page is hidden ---
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            isAnimating = false;
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+        } else {
+            isAnimating = true;
+            animate();
+        }
+    });
+
+    // --- Scroll Logic ---
+    function onScroll() {
+        if (state.isAnimating) return;
+
+        const trigger = document.getElementById('gallery-trigger');
+        if (!trigger) return;
+
+        const rect = trigger.getBoundingClientRect();
+        const winH = window.innerHeight;
+
+        // Calculate opacity based on trigger position
+        let op = (winH - rect.top) / (winH * 0.8);
+        op = Math.max(0, Math.min(1, op));
+
+        // Apply to ImageMesh
+        if (imageMesh) {
+            imageMesh.material.opacity = op;
+        }
+
+        // Apply to Active HTML Overlay (Fix for Index 1 / Reveal Container)
+        const activeOverlay = document.querySelector('.correlation-overlay.active');
+        if (activeOverlay) {
+            activeOverlay.style.opacity = op;
+        }
+
+        // Apply to Indicator
+        const indicator = document.getElementById('slide-indicator');
+        if (indicator) {
+            indicator.style.opacity = op;
+        }
+
+        // Apply to Nav Arrows
+        const arrows = document.querySelectorAll('.nav-arrow');
+        arrows.forEach(arrow => {
+            arrow.style.opacity = op;
+        });
+    }
+
+    window.addEventListener('scroll', onScroll);
+    setTimeout(onScroll, 100);
+
+    // --- Timeline Navigation ---
+    function initTimeline() {
+        const navContainer = document.getElementById('timeline-nav');
+        if (!navContainer) return;
+
+        navContainer.innerHTML = '';
+        SLIDES.forEach((slide, index) => {
+            const item = document.createElement('div');
+            item.className = 'timeline-item';
+            item.dataset.index = index;
+
+            // Set custom color variable if defined
+            if (slide.color) {
+                item.style.setProperty('--item-color', slide.color);
+            }
+
+            // Allow clicking to jump to slide
+            item.addEventListener('click', () => {
+                showSlide(index, true); // Animate transition
+                // Scroll to gallery if needed (optional)
+            });
+
+            const label = document.createElement('span');
+            label.className = 'timeline-label';
+            label.textContent = slide.label || `Slide ${index + 1}`;
+
+            const dot = document.createElement('span');
+            dot.className = 'timeline-dot';
+
+            item.appendChild(label);
+            item.appendChild(dot);
+            navContainer.appendChild(item);
+        });
+
+        // Initial update
+        updateTimeline(state.currentIndex);
+
+        // Show timeline only when gallery is visible (using ScrollTrigger)
+        ScrollTrigger.create({
+            trigger: '#gallery-trigger',
+            start: 'top center',
+            end: 'bottom bottom', // Adjust based on content length
+            onEnter: () => {
+                navContainer.classList.add('visible');
+                const chart = document.getElementById('timeline-chart-container');
+                if (chart) chart.classList.add('visible');
+            },
+            onLeaveBack: () => {
+                navContainer.classList.remove('visible');
+                const chart = document.getElementById('timeline-chart-container');
+                if (chart) chart.classList.remove('visible');
+            },
+            markers: false
+        });
+    }
+
+    function updateTimeline(index) {
+        const items = document.querySelectorAll('.timeline-item');
+        items.forEach((item, i) => {
+            item.classList.remove('active');
+
+            // Calculate distance from current index
+            const distance = Math.abs(i - index);
+
+            // Remove previous scale classes
+            item.classList.remove('scale-current', 'scale-near', 'scale-far', 'scale-hidden');
+
+            // Apply scale based on distance
+            if (distance === 0) {
+                // Current slide: full size
+                item.classList.add('active', 'scale-current');
+            } else if (distance === 1) {
+                // Adjacent slides: 70% size
+                item.classList.add('scale-near');
+            } else if (distance === 2) {
+                // 2 steps away: 40% size
+                item.classList.add('scale-far');
+            } else {
+                // 3+ steps away: hidden
+                item.classList.add('scale-hidden');
+            }
+        });
+    }
+
+
+    // --- Bottom Line Chart ---
+    function initBottomChart() {
+        const chartContainer = document.getElementById('timeline-chart-container');
+        if (!chartContainer) {
+            console.error("Chart container not found!");
+            return;
+        }
+
+        // Force visibility immediately for testing
+        chartContainer.classList.add('visible');
+        chartContainer.style.opacity = '1';
+
+        // Create SVG
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '100%');
+        svg.setAttribute('height', '100%');
+        svg.id = 'bottom-chart-svg';
+        chartContainer.appendChild(svg);
+
+        drawBottomChart();
+        window.addEventListener('resize', drawBottomChart);
+    }
+
+    function drawBottomChart() {
+        const svg = document.getElementById('bottom-chart-svg');
+        if (!svg) return;
+        const container = svg.parentElement;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        if (width === 0 || height === 0) return;
+
+        svg.innerHTML = ''; // Clear
+
+        const paddingX = 50; // Large X padding to prevent edge clipping (right side)
+        const paddingY = 20; // Small Y padding to MAXIMIZE vertical amplitude (ZigZag sense)
+
+        const drawWidth = width - paddingX * 2;
+        const drawHeight = height - paddingY * 2;
+
+        const timeVals = SLIDES.map(s => s.timeVal || 0);
+        const minVal = Math.min(...timeVals);
+        const maxVal = Math.max(...timeVals);
+        const valRange = maxVal - minVal || 1;
+
+        const stepX = drawWidth / (Math.max(SLIDES.length - 1, 1));
+
+        const points = SLIDES.map((slide, i) => {
+            const x = paddingX + i * stepX;
+            const normalizedVal = (slide.timeVal - minVal) / valRange;
+            const y = paddingY + drawHeight - (normalizedVal * drawHeight);
+            return { x, y, color: slide.color, label: slide.label };
+        });
+
+        // Draw Polyline
+        const pointsStr = points.map(p => `${p.x},${p.y}`).join(' ');
+        const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        polyline.setAttribute('points', pointsStr);
+        polyline.setAttribute('fill', 'none');
+        polyline.setAttribute('stroke', 'rgba(255, 255, 255, 0.4)'); // More subtle line
+        polyline.setAttribute('stroke-width', '1.5');
+        svg.appendChild(polyline);
+
+        // Draw Dots
+        points.forEach((p, i) => {
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('cx', p.x);
+            circle.setAttribute('cy', p.y);
+            circle.setAttribute('r', '4'); // Default radius
+
+            // Sidebar style: transparent white default
+            circle.setAttribute('fill', 'rgba(255, 255, 255, 0.2)');
+            circle.setAttribute('stroke', 'rgba(255, 255, 255, 0.4)');
+            circle.setAttribute('stroke-width', '1');
+
+            circle.classList.add('chart-node');
+            circle.dataset.index = i;
+            circle.dataset.color = p.color; // Store color for active state
+            circle.style.transition = 'all 0.3s ease'; // Smooth transition
+
+            // Interaction: Click to jump to slide
+            circle.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent bubbling issues
+                console.log(`Chart Circle Clicked: Index ${i}, Label: ${p.label}`);
+                showSlide(i, true);
+            });
+
+            svg.appendChild(circle);
+
+            // Calculate staggered label position
+            // If index is even, show above. If odd, show below.
+            // Also consider boundary: if very high (y small), force below. If very low, force above.
+            const isHigh = p.y < 30; // Close to top
+            const isLow = p.y > drawHeight; // Close to bottom
+
+            let labelY;
+            // Multi-level Stagger to avoid horizontal overlap
+            // Even: Up (Alternate -15 and -45)
+            // Odd: Down (Standard +25)
+
+            if (i % 2 === 0) {
+                // Up variants
+                labelY = (i % 4 === 0) ? p.y - 15 : p.y - 45;
+            } else {
+                // Down
+                labelY = p.y + 25;
+            }
+
+            // Only protect Bottom (screen edge)
+            if (labelY > height - 5) {
+                // Flip to Above
+                labelY = p.y - 15;
+                if (i % 2 !== 0) { // If odd (was supposed to be down), go higher to stagger
+                    labelY = p.y - 35;
+                }
+            }
+
+            // Protect Top (screen edge) - Fix for high items (e.g. index 20)
+            if (labelY < 15) {
+                labelY = p.y + 20; // Force below
+            }
+
+            let labelX = p.x;
+
+            // Manual Overrides for specific overlaps (Indices 3, 4, 5 area)
+            // Force Index 3 and 5 UP but lowered slightly by 8px as requested -> Now lowered another 5px
+            if (i === 3 || i === 5) {
+                labelY = p.y - 32; // Formerly -37, lowered 5px
+            }
+            // Index 5: Move left 5px
+            if (i === 5) {
+                labelX -= 5;
+            }
+
+            // User Adjustment: Fine-tune specific labels
+            // Responsibility 1 (Index 6): +25px
+            // Responsibility 3 (Index 18): +21px (Raised 3px ... wait "Lower 3px" means +3. 18+3=21)
+            // Judgment 6h 1 (Index 8): +10px
+            // Judgment 6h 2 (Index 14): +33px (Added 8px to previous +25)
+            // Collision 5 months 1 (Index 10): +13px (Lowered 5px from +8)
+            // Collision 2 months 1 (Index 1): +8px
+            // Collision 2 months 2 (Index 3): +8px
+            if (i === 6) labelY += 25;
+            if (i === 18) labelY += 21;
+            if (i === 8) labelY += 10;
+            if (i === 14) labelY += 33;
+            if (i === 10) labelY += 13;
+            if (i === 1) labelY += 8;
+            if (i === 3) labelY += 8;
+
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', labelX);
+            text.setAttribute('y', labelY);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('fill', '#fff');
+            text.setAttribute('font-size', '12px'); // Reduced from 14px as requested
+            text.textContent = p.label;
+            text.classList.add('chart-label');
+            text.dataset.index = i;
+            text.style.opacity = '0.7'; // Visible by default
+            text.style.transition = 'opacity 0.3s, fill 0.3s';
+            text.style.textShadow = '0 0 5px rgba(0,0,0,0.8)';
+
+            // Interaction: Click label too
+            text.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showSlide(i, true);
+            });
+
+            svg.appendChild(text);
+        });
+
+        if (typeof state !== 'undefined') {
+            updateBottomChart(state.currentIndex);
+        }
+    }
+
+    function updateBottomChart(activeIndex) {
+        const nodes = document.querySelectorAll('.chart-node');
+        const labels = document.querySelectorAll('.chart-label');
+
+        if (typeof state === 'undefined') return;
+
+        nodes.forEach((node, i) => {
+            const color = node.dataset.color;
+            if (i === activeIndex) {
+                // Active: Colored, Glow, Larger
+                node.setAttribute('r', '8');
+                node.setAttribute('fill', color);
+                node.setAttribute('stroke', color);
+                node.setAttribute('stroke-width', '2');
+                node.style.filter = `drop-shadow(0 0 5px ${color})`;
+                node.style.opacity = '1';
+            } else {
+                // Inactive: Transparent White
+                node.setAttribute('r', '4');
+                node.setAttribute('fill', 'rgba(255, 255, 255, 0.2)');
+                node.setAttribute('stroke', 'rgba(255, 255, 255, 0.4)');
+                node.setAttribute('stroke-width', '1');
+                node.style.filter = 'none';
+                node.style.opacity = '1';
+            }
+        });
+
+        labels.forEach((label, i) => {
+            if (i === activeIndex) {
+                label.style.opacity = '1';
+                // Also color the label? Sidebar label becomes colored.
+                const nodes = document.querySelectorAll('.chart-node');
+                const color = nodes[i].dataset.color;
+                label.setAttribute('fill', color); // Use item color
+                label.style.fontWeight = 'bold';
+            } else {
+                label.style.opacity = '0.7';
+                label.setAttribute('fill', '#fff');
+                label.style.fontWeight = 'normal';
+            }
+        });
+    }
+
+    // --- Timeline Interaction (Hover Reveal & Peek) ---
+    let timelineVisible = false;
+    let timelineLocked = false; // New state for locking
+    let interactionTimeout = null;
+
+    // Handle Hover Interaction
+    const handle = document.querySelector('.timeline-handle');
+    if (handle) {
+        handle.addEventListener('mouseenter', () => {
+            clearTimeout(interactionTimeout);
+            if (!timelineLocked) {
+                timelineVisible = true;
+                revealTimeline(true);
+            }
+        });
+
+        handle.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent global click
+            clearTimeout(interactionTimeout);
+
+            // Toggle Lock State
+            if (timelineLocked) {
+                // If currently locked, unlock it.
+                timelineLocked = false;
+                // If mouse is still at bottom, keep visible, else hide logic will catch it
+            } else {
+                // Lock it open
+                timelineLocked = true;
+                timelineVisible = true;
+                revealTimeline(true);
+            }
+
+            // Visual feedback for lock? (Optional, maybe rotate handle icon?)
+            if (timelineLocked) handle.classList.add('locked');
+            else handle.classList.remove('locked');
+        });
+    }
+
+    document.addEventListener('mousemove', (e) => {
+        // If locked, do not auto-hide
+        if (timelineLocked) return;
+
+        const threshold = window.innerHeight - 50;
+
+        // Restriction: Only trigger 'isBottom' if scrolled to the bottom (Correlation Chart Section)
+        const scrollPosition = window.scrollY + window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        const isScrolledToBottom = (documentHeight - scrollPosition) < 2000; // Increased tolerance to 2000px
+
+        const isBottom = e.clientY > threshold && !e.target.closest('.nav-arrow') && isScrolledToBottom;
+        const isHandleHover = e.target.closest('.timeline-handle');
+        const isChartHover = e.target.closest('.chart-node') || e.target.closest('.chart-label');
+
+        if ((isBottom || isHandleHover || isChartHover) && !timelineVisible) {
+            timelineVisible = true;
+            revealTimeline(true);
+        } else if (!isBottom && !isHandleHover && !isChartHover && timelineVisible) {
+            // Delay hide
+            clearTimeout(interactionTimeout);
+            interactionTimeout = setTimeout(() => {
+                timelineVisible = false;
+                revealTimeline(false);
+            }, 300);
+        } else if (isBottom || isHandleHover || isChartHover) {
+            clearTimeout(interactionTimeout); // Stay visible
+        }
+    });
+
+    // --- Interaction Bindings ---
+    // Arrow Navigation
+    const prevBtn = document.getElementById('nav-prev');
+    const nextBtn = document.getElementById('nav-next');
+
+    if (prevBtn) prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent triggering document click
+        navigateSlide(-1);
+    });
+
+    if (nextBtn) nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        navigateSlide(1);
+    });
+
+    // Global Click (Advance Next) - Only if not clicking other interactive elements
+    document.addEventListener('click', (e) => {
+        // Prevent if clicking links, or nav items
+        if (e.target.closest('a') || e.target.closest('button') || e.target.closest('.nav-arrow') || e.target.closest('.timeline-handle') || e.target.closest('.timeline-item') || e.target.closest('.chart-node') || e.target.closest('.chart-label')) return;
+
+        // Only navigate if we are in the gallery section (check if gallery trigger is visible/scrolled past)
+        const trigger = document.getElementById('gallery-trigger');
+        if (trigger) {
+            const rect = trigger.getBoundingClientRect();
+            // If trigger is somewhat visible or above viewport (meaning we scrolled past/into it)
+            if (rect.top < window.innerHeight) {
+                navigateSlide(1);
+            }
+        }
+    });
+
+    function revealTimeline(show) {
+        const chart = document.getElementById('timeline-chart-container');
+        if (!chart) return;
+
+        const handle = document.querySelector('.timeline-handle');
+
+        if (show) {
+            // Show Chart
+            gsap.to(chart, { y: '0%', duration: 0.5, ease: 'power2.out' });
+            if (handle) handle.classList.add('active');
+            document.body.classList.add('timeline-open');
+
+            // Shift Camera (Content) UP
+            // Adjusted shift for 160px height
+            gsap.to(camera.position, { y: -1.2, duration: 0.5, ease: 'power2.out' });
+
+            // Shift HTML Overlays if active
+            const activeHTML = document.querySelector('.correlation-overlay.active');
+            if (activeHTML) {
+                gsap.to(activeHTML, { y: -120, duration: 0.5, ease: 'power2.out' });
+            }
+
+        } else {
+            // Hide Chart
+            gsap.to(chart, { y: '120%', duration: 0.5, ease: 'power2.in' });
+            if (handle) handle.classList.remove('active');
+            document.body.classList.remove('timeline-open');
+
+            // Reset Camera
+            gsap.to(camera.position, { y: 0, duration: 0.5, ease: 'power2.in' });
+
+            // Reset HTML Overlays
+            const activeHTML = document.querySelector('.correlation-overlay.active');
+            if (activeHTML) {
+                gsap.to(activeHTML, { y: 0, duration: 0.5, ease: 'power2.in' });
+            }
+        }
+    }
+
+    // --- Chronology Sidebar Logic ---
+    let timelineMode = 'real';
+    function initSidebar() {
+        console.log("initSidebar called"); // DEBUG
+        const sidebarContent = document.querySelector('.sidebar-content');
+        const trigger = document.getElementById('chronology-trigger');
+        const sidebar = document.getElementById('chronology-sidebar');
+        const closeBtn = document.getElementById('sidebar-close');
+
+        console.log("Elements:", { sidebarContent, trigger, sidebar, closeBtn }); // DEBUG
+
+        if (!sidebarContent || !trigger || !sidebar) {
+            console.error("Missing Sidebar Elements!");
+            return;
+        }
+
+        // Toggle Logic
+        const toggleBtns = document.querySelectorAll('.toggle-btn');
+        toggleBtns.forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const newMode = btn.dataset.mode;
+                if (newMode === timelineMode) return;
+                timelineMode = newMode;
+                toggleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderSidebarContent();
+            };
+        });
+
+        // Initial Render
+        renderSidebarContent();
+
+        // Trigger Listeners (Restored & Enhanced)
+        trigger.addEventListener('click', () => {
+            sidebar.classList.add('active');
+            gsap.to(trigger, { x: -100, opacity: 0, duration: 0.3 });
+
+            // Shift Camera & Content
+            gsap.to(camera.position, { x: -200, duration: 0.5, ease: 'power2.out' });
+            gsap.to('.correlation-overlay', { x: 200, duration: 0.5, ease: 'power2.out' });
+        });
+
+        closeBtn.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            gsap.to(trigger, { x: 0, opacity: 1, duration: 0.3, delay: 0.2 });
+
+            // Reset Camera & Content
+            gsap.to(camera.position, { x: 0, duration: 0.5, ease: 'power2.in' });
+            gsap.to('.correlation-overlay', { x: 0, duration: 0.5, ease: 'power2.in' });
+        });
+    }
+
+    function renderSidebarContent() {
+        const sidebarContent = document.querySelector('.sidebar-content');
+        if (!sidebarContent) return;
+
+        sidebarContent.innerHTML = '';
+
+        // 1. Extract and Sort
+        SLIDES.forEach((slide, i) => slide._originalIndex = i);
+
+        let sortedSlides;
+        if (timelineMode === 'game') {
+            sortedSlides = [...SLIDES].sort((a, b) => a._originalIndex - b._originalIndex);
+        } else {
+            sortedSlides = [...SLIDES].sort((a, b) => a.timeVal - b.timeVal);
+        }
+
+        const uniqueTimePoints = [];
+        sortedSlides.forEach(slide => {
+            uniqueTimePoints.push({
+                label: slide.label,
+                index: slide._originalIndex,
+                timeVal: slide.timeVal
+            });
+        });
+
+        // 2. Generate HTML
+        const labelCounts = {};
+
+        uniqueTimePoints.forEach(point => {
+            const item = document.createElement('div');
+            item.className = 'chronology-item';
+
+            if (!labelCounts[point.label]) { labelCounts[point.label] = 1; }
+            else { labelCounts[point.label]++; }
+
+            const date = document.createElement('span');
+            date.className = 'chronology-date';
+            if (labelCounts[point.label] > 1) {
+                date.textContent = `${point.label} [${labelCounts[point.label]}]`;
+            } else {
+                date.textContent = point.label;
+            }
+
+            if (point.label.includes('責任')) item.style.color = '#d00614';
+            else if (point.label.includes('衝突から')) item.style.color = '#f7d358';
+            else if (point.label.includes('衝突まで')) item.style.color = '#89cfe0';
+            else if (point.label.includes('審判まで')) item.style.color = '#d00614';
+
+            item.appendChild(date);
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showSlide(point.index, true);
+            });
+
+            sidebarContent.appendChild(item);
+        });
+
+
+
+    }
+
+    initSidebar();
+    initTimeline(); // Initialize timeline
+    initBottomChart(); // Initialize bottom line chart
+
+    // --- Random Title Screen Texture ---
+    const screens = ['DaytimeScreen.webp', 'NightScreen.webp', 'ScreenSunset.webp'];
+    const randomScreen = screens[Math.floor(Math.random() * screens.length)];
+    const siteHeader = document.querySelector('header');
+
+    if (siteHeader) {
+        siteHeader.style.backgroundImage = `url(img/${randomScreen})`;
+        siteHeader.style.backgroundSize = 'cover';
+        siteHeader.style.backgroundPosition = 'center';
+        siteHeader.style.backgroundRepeat = 'no-repeat';
+
+        // Conditional Text Styling (Orange for Daytime/Night)
+        if (randomScreen === 'DaytimeScreen.webp' || randomScreen === 'NightScreen.webp') {
+            siteHeader.classList.add('header-orange');
+        } else {
+            siteHeader.classList.remove('header-orange');
+        }
+    }
+
+    // --- Typewriter Effect ---
+    function startTypewriter() {
+        const textElements = document.querySelectorAll('.decode-text');
+
+        // Helper to recursively type nodes
+        async function typeNode(node, destination) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const text = node.textContent;
+                for (let i = 0; i < text.length; i++) {
+                    destination.append(text[i]);
+                    // Random delay for "typing" feel - Medium speed
+                    await new Promise(r => setTimeout(r, Math.random() * 20 + 20));
+                }
+            } else if (node.nodeType === Node.ELEMENT_NODE) {
+                // Create clone of element without content
+                const newEl = document.createElement(node.tagName);
+                // Copy classes/attributes
+                Array.from(node.attributes).forEach(attr => {
+                    newEl.setAttribute(attr.name, attr.value);
+                });
+
+                destination.appendChild(newEl);
+
+                // Recurse children
+                const childNodes = Array.from(node.childNodes);
+                for (const child of childNodes) {
+                    await typeNode(child, newEl);
+                }
+            }
+        }
+
+        async function playLine(el) {
+            // 1. Store original structure
+            const originalContent = el.cloneNode(true);
+
+            // 2. Clear element
+            el.innerHTML = '';
+            el.style.opacity = '1'; // Make visible (container)
+
+            // 3. Type out structure
+            const childNodes = Array.from(originalContent.childNodes);
+            for (const child of childNodes) {
+                await typeNode(child, el);
+            }
+        }
+
+        async function runSequence() {
+            for (const el of textElements) {
+                await playLine(el);
+                // Tiny pause between lines
+                await new Promise(r => setTimeout(r, 200));
+            }
+        }
+
+        runSequence();
+    }
+
+    // Trigger after a short delay
+    setTimeout(startTypewriter, 1000);
+
+    initSidebar(); // Initialize Sidebar Logic
+
+});
+
+
+

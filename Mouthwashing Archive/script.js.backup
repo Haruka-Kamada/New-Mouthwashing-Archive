@@ -1,0 +1,597 @@
+// Hybrid System: Standard Images in Particle Space
+document.addEventListener('DOMContentLoaded', () => {
+    // Configuration
+    const CONFIG = {
+        starCount: 5000,
+        colors: [0x5D3FD3, 0xffffff, 0xA78BFA, 0x33CCFF], // Purple, White, Light Purple, Cyan
+    };
+
+    // --- GSAP ScrollTrigger Reveals ---
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Fade in sections
+    gsap.utils.toArray('.text-section, .intro-section').forEach(section => {
+        gsap.from(section, {
+            scrollTrigger: {
+                trigger: section,
+                start: "top 80%",
+                toggleActions: "play none none none"
+            },
+            opacity: 0,
+            y: 50,
+            duration: 1.2,
+            ease: "power3.out"
+        });
+    });
+
+    // Stagger character cards
+    gsap.from('.char-card', {
+        scrollTrigger: {
+            trigger: '.character-grid',
+            start: "top 85%"
+        },
+        opacity: 0,
+        y: 40,
+        stagger: 0.2,
+        duration: 1,
+        ease: "back.out(1.7)"
+    });
+
+    // Card Tilt Effect
+    document.querySelectorAll('.char-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = (y - centerY) / 10;
+            const rotateY = (centerX - x) / 10;
+
+            gsap.to(card, {
+                rotateX: rotateX,
+                rotateY: rotateY,
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        });
+
+        card.addEventListener('mouseleave', () => {
+            gsap.to(card, {
+                rotateX: 0,
+                rotateY: 0,
+                duration: 0.5,
+                ease: "power2.out"
+            });
+        });
+    });
+
+    // Hamburger Menu Logic
+    const menuBtn = document.querySelector('.hamburger-menu');
+    const navOverlay = document.querySelector('.nav-overlay');
+
+    if (menuBtn && navOverlay) {
+        menuBtn.addEventListener('click', () => {
+            menuBtn.classList.toggle('active');
+            navOverlay.classList.toggle('active');
+        });
+    }
+
+    // --- Slide Configuration ---
+    const SLIDES = [
+        { type: 'image', url: 'img/画像-01.png' },
+        { type: 'html', elementId: 'correlation-chart' }, // Replaces Image-02
+        { type: 'image', url: 'img/画像-03.png' },
+        { type: 'image', url: 'img/画像-04.png' },
+        { type: 'image', url: 'img/画像-05.png' },
+        { type: 'image', url: 'img/画像-06.png' }
+    ];
+
+    const state = {
+        currentIndex: 0,
+        isAnimating: false
+    };
+
+    // ... (Scene Setup Code) ...
+
+    // --- Interaction ---
+    function nextImage() {
+        if (state.isAnimating) return;
+        state.isAnimating = true;
+
+        const currentSlide = SLIDES[state.currentIndex];
+
+        // Transition OUT
+        if (currentSlide.type === 'image') {
+            if (imageMesh) {
+                gsap.to(imageMesh.material, {
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: advanceSlide
+                });
+            } else {
+                advanceSlide();
+            }
+        } else if (currentSlide.type === 'html') {
+            const el = document.getElementById(currentSlide.elementId);
+            if (el) {
+                el.classList.remove('active');
+                // Wait for CSS transition (0.5s)
+                setTimeout(advanceSlide, 500);
+            } else {
+                advanceSlide();
+            }
+        }
+
+        // Push stars back for effect
+        gsap.to(starSystem.position, { z: starSystem.position.z - 50, duration: 0.5, yoyo: true, repeat: 1 });
+    }
+
+    function advanceSlide() {
+        state.currentIndex = (state.currentIndex + 1) % SLIDES.length;
+        showSlide(state.currentIndex, true);
+    }
+
+    // Three.js Scene Setup
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050510, 0.001); // Deep space fog
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 3000);
+    camera.position.z = 800;
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+
+    let container = document.querySelector('.slideshow-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.classList.add('slideshow-container');
+        document.body.appendChild(container);
+    }
+    container.innerHTML = '';
+
+    // Fullscreen Layout
+    container.style.height = '100vh';
+    container.style.width = '100%';
+    container.style.margin = '0';
+    container.style.position = 'fixed';
+    container.style.top = '0';
+    container.style.left = '0';
+    container.style.zIndex = '-1'; // Background layer
+    container.appendChild(renderer.domElement);
+
+    // --- 1. Background Particle System (Stars) ---
+    const starGeometry = new THREE.BufferGeometry();
+    const starPositions = [];
+    const starColors = [];
+    const colorObj = new THREE.Color();
+
+    for (let i = 0; i < CONFIG.starCount; i++) {
+        const x = (Math.random() - 0.5) * 3000;
+        const y = (Math.random() - 0.5) * 3000;
+        const z = (Math.random() - 0.5) * 3000;
+        starPositions.push(x, y, z);
+        const colorHex = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+        colorObj.setHex(colorHex);
+        starColors.push(colorObj.r, colorObj.g, colorObj.b);
+    }
+
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('color', new THREE.Float32BufferAttribute(starColors, 3));
+
+    const starMaterial = new THREE.PointsMaterial({
+        size: 3, vertexColors: true, transparent: true, opacity: 0.8, sizeAttenuation: true
+    });
+
+    const starSystem = new THREE.Points(starGeometry, starMaterial);
+    scene.add(starSystem);
+
+    // --- 1.1 Space Dust (Atmosphere) ---
+    const dustGeometry = new THREE.BufferGeometry();
+    const dustPositions = [];
+    for (let i = 0; i < 200; i++) {
+        dustPositions.push(
+            (Math.random() - 0.5) * 2000,
+            (Math.random() - 0.5) * 2000,
+            (Math.random() - 0.5) * 2000
+        );
+    }
+    dustGeometry.setAttribute('position', new THREE.Float32BufferAttribute(dustPositions, 3));
+    const dustMaterial = new THREE.PointsMaterial({
+        size: 25,
+        color: 0x33CCFF,
+        transparent: true,
+        opacity: 0.1,
+        blending: THREE.AdditiveBlending,
+        sizeAttenuation: true
+    });
+    const dustSystem = new THREE.Points(dustGeometry, dustMaterial);
+    scene.add(dustSystem);
+
+
+    // --- 2. Slide Management ---
+    const loader = new THREE.TextureLoader();
+    let imageMesh = null;
+
+    // Load textures for image slides
+    const loadPromises = SLIDES.map(slide => {
+        if (slide.type === 'image') {
+            return new Promise(resolve => {
+                loader.load(slide.url,
+                    (tex) => {
+                        tex.minFilter = THREE.LinearFilter;
+                        slide.texture = tex;
+                        resolve();
+                    },
+                    undefined,
+                    (err) => {
+                        console.warn('Failed to load texture:', slide.url, err);
+                        resolve(); // Resolve anyway to prevent hanging
+                    }
+                );
+            });
+        }
+        return Promise.resolve();
+    });
+
+    loadPromises.forEach(p => p.then(() => { })); // Just to ensure they start loading
+    Promise.all(loadPromises).then(() => {
+        showSlide(0); // Initial load
+    });
+
+
+    function showSlide(index, animate = false) {
+        const slide = SLIDES[index];
+
+        // Hide any existing HTML overlay first if switching Types
+        // (But actually we handle hide in nextImage. Here we just ensure things are clean)
+
+        // Logic depends on type
+        if (slide.type === 'image') {
+            createImagePlane(slide.texture, animate);
+        } else if (slide.type === 'html') {
+            // Remove WebGL mesh if it exists
+            if (imageMesh) {
+                scene.remove(imageMesh);
+                imageMesh.geometry.dispose();
+                imageMesh.material.dispose();
+                imageMesh = null;
+            }
+
+            // Show HTML
+            const el = document.getElementById(slide.elementId);
+            if (el) {
+                el.classList.add('active');
+
+                // Draw relationships if this is the correlation chart
+                if (slide.elementId === 'correlation-chart') {
+                    setTimeout(() => {
+                        drawRelationships();
+                    }, 100);
+                }
+
+                state.isAnimating = false; // Animation handled by CSS transition
+                // But we should probably lock it for the duration? separate timeout?
+                // CSS transition is 0.5s.
+                setTimeout(() => { state.isAnimating = false; }, 500);
+            }
+        }
+    }
+
+    function createImagePlane(texture, animate = false) {
+        // Remove old mesh if exists
+        if (imageMesh) {
+            scene.remove(imageMesh);
+            imageMesh.geometry.dispose();
+            imageMesh.material.dispose();
+        }
+
+        if (!texture) return;
+
+        const aspect = texture.image.width / texture.image.height;
+        const vFOV = camera.fov * Math.PI / 180;
+        const visibleHeight = 2 * Math.tan(vFOV / 2) * 800; // z=800
+        const height = visibleHeight * 0.85;
+        const width = height * aspect;
+
+        const geometry = new THREE.PlaneGeometry(width, height);
+        const material = new THREE.MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide,
+            depthTest: false,
+            depthWrite: false,
+            fog: false
+        });
+
+        imageMesh = new THREE.Mesh(geometry, material);
+        imageMesh.renderOrder = 999;
+        imageMesh.position.y = 0;
+        scene.add(imageMesh);
+
+        if (animate) {
+            gsap.to(imageMesh.material, {
+                opacity: 1,
+                duration: 1,
+                onComplete: () => { state.isAnimating = false; }
+            });
+            gsap.from(imageMesh.position, { z: -200, duration: 1.5, ease: "power2.out" });
+        } else {
+            // Initial load check
+            onScroll();
+            // If we are showing slide 0 primarily, ensure opacity is correct based on scroll
+        }
+    }
+
+
+    // --- 3. Relationship Chart Logic ---
+    // Embedded data to avoid CORS issues on local file access
+    let relationshipData = {
+        "ジミー": [
+            { "target": "スウォンジー", "quote": "何の作業だ？中はどうなっている？" },
+            { "target": "ダイスケ", "quote": "あまりスウォンジーにいじめられるなよ" },
+            { "target": "アーニャ", "quote": "誰だって肩書きに見合った働きが必要だ、看護師アーニャ" },
+            { "target": "カーリー", "quote": "いうだろ、痛みは生きてる証拠って" },
+            { "note": "カーリーは俺たち全員を巻き添えにしようとした" }
+        ],
+        "カーリー": [{ "note": "なし" }],
+        "アーニャ": [
+            { "target": "カーリー", "quote": "悲鳴耐えられない、どうしてカーリーはあんなことを？" },
+            { "target": "ジミー", "quote": "あなたなら大丈夫です。本当に頼りになりますから（ぐにゃぐにゃ）" }
+        ],
+        "スウォンジー": [
+            { "target": "ダイスケ", "quote": "オツムに大怪wして生まれてきたのかこのクソガキ！" },
+            { "target": "ジミー", "quote": "誰にも作業室はイジらせん。こっちを見るな、とっととカーリーとカタをつけろ" }
+        ],
+        "ダイスケ": [
+            { "target": "スウォンジー", "quote": "口ほど悪い方じゃありません、まじ一流のメカニックなんです！" }
+        ]
+    };
+
+    const nameMapping = {
+        "カーリー": "curly",
+        "ジミー": "jimmy",
+        "アーニャ": "anya",
+        "スウォンジー": "swansea",
+        "ダイスケ": "daisuke"
+    };
+
+    function initRelationshipChart() {
+        // Data is now embedded, just call draw
+        setTimeout(drawRelationships, 500);
+    }
+
+    function drawRelationships() {
+        console.log('=== drawRelationships called ===');
+        const overlay = document.getElementById('correlation-chart');
+        const svg = document.getElementById('relationship-svg');
+        console.log('Overlay:', overlay);
+        console.log('SVG:', svg);
+        if (!svg || !overlay) return;
+
+        // Reset SVG
+        svg.innerHTML = '';
+        const container = overlay.querySelector('.chart-container');
+        const parentRect = container.getBoundingClientRect();
+        console.log('Container rect:', parentRect);
+
+        const nodesPos = {};
+        document.querySelectorAll('.char-node').forEach(node => {
+            const rect = node.getBoundingClientRect();
+            const id = node.id.replace('char-', '');
+            nodesPos[id] = {
+                x: rect.left - parentRect.left + rect.width / 2,
+                y: rect.top - parentRect.top + rect.height / 2,
+                id: node.id,
+                node: node
+            };
+
+            // Add hover for notes if they exist
+            const jpName = Object.keys(nameMapping).find(key => nameMapping[key] === id);
+            if (jpName && relationshipData[jpName]) {
+                const notes = relationshipData[jpName]
+                    .filter(rel => rel.note)
+                    .map(rel => rel.note)
+                    .join('\n');
+
+                if (notes) {
+                    node.addEventListener('mouseenter', () => {
+                        showQuote(notes, getComputedStyle(node).getPropertyValue('--char-color'));
+                        highlightSingleNode(node.id);
+                    });
+                    node.addEventListener('mouseleave', () => {
+                        hideQuote();
+                        resetHighlights();
+                    });
+                }
+            }
+        });
+
+        console.log('Node positions:', nodesPos);
+
+        let lineCount = 0;
+        Object.keys(relationshipData).forEach(sourceName => {
+            const sourceId = nameMapping[sourceName];
+            if (!nodesPos[sourceId]) return;
+
+            relationshipData[sourceName].forEach(rel => {
+                if (rel.target) {
+                    let targetId = null;
+                    for (const [jpName, enId] of Object.entries(nameMapping)) {
+                        if (rel.target.includes(jpName)) {
+                            targetId = enId;
+                            break;
+                        }
+
+                        function createRelationshipLine(svg, start, end, quote) {
+                            const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                            group.setAttribute('class', 'relationship-group');
+
+                            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                            line.setAttribute('x1', start.x);
+                            line.setAttribute('y1', start.y);
+                            line.setAttribute('x2', end.x);
+                            line.setAttribute('y2', end.y);
+                            line.setAttribute('stroke', 'rgba(255, 255, 255, 0.2)');
+                            line.setAttribute('stroke-width', '2');
+                            line.setAttribute('stroke-dasharray', '5,5');
+
+                            const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                            hitArea.setAttribute('x1', start.x);
+                            hitArea.setAttribute('y1', start.y);
+                            hitArea.setAttribute('x2', end.x);
+                            hitArea.setAttribute('y2', end.y);
+                            hitArea.setAttribute('stroke', 'transparent');
+                            hitArea.setAttribute('stroke-width', '20');
+                            hitArea.style.cursor = 'pointer';
+
+                            group.addEventListener('mouseenter', () => {
+                                console.log('Hovering line:', quote);
+                                line.setAttribute('stroke', '#fff');
+                                line.setAttribute('stroke-width', '4');
+                                line.setAttribute('stroke-dasharray', 'none');
+                                showQuote(quote);
+                                highlightNodes(start.id, end.id);
+                            });
+
+                            group.addEventListener('mouseleave', () => {
+                                console.log('Left line');
+                                line.setAttribute('stroke', 'rgba(255, 255, 255, 0.2)');
+                                line.setAttribute('stroke-width', '2');
+                                line.setAttribute('stroke-dasharray', '5,5');
+                                hideQuote();
+                                resetHighlights();
+                            });
+
+                            group.appendChild(hitArea);
+                            group.appendChild(line);
+                            svg.appendChild(group);
+                        }
+
+                        function showQuote(quote, color = '#fff') {
+                            const panel = document.getElementById('quote-panel');
+                            const text = document.getElementById('quote-text');
+                            if (panel && text && quote) {
+                                text.textContent = quote;
+                                text.style.color = color;
+                                panel.classList.add('active');
+                            }
+                        }
+
+                        function hideQuote() {
+                            const panel = document.getElementById('quote-panel');
+                            if (panel) panel.classList.remove('active');
+                        }
+
+                        function highlightNodes(id1, id2) {
+                            document.querySelectorAll('.char-node').forEach(node => {
+                                if (node.id === id1 || node.id === id2) {
+                                    node.classList.add('highlight');
+                                    node.classList.remove('dimmed');
+                                } else {
+                                    node.classList.add('dimmed');
+                                    node.classList.remove('highlight');
+                                }
+                            });
+                        }
+
+                        function highlightSingleNode(id) {
+                            document.querySelectorAll('.char-node').forEach(node => {
+                                if (node.id === id) {
+                                    node.classList.add('highlight');
+                                    node.classList.remove('dimmed');
+                                } else {
+                                    node.classList.add('dimmed');
+                                    node.classList.remove('highlight');
+                                }
+                            });
+                        }
+
+                        function resetHighlights() {
+                            document.querySelectorAll('.char-node').forEach(node => {
+                                node.classList.remove('highlight', 'dimmed');
+                            });
+                        }
+
+                        initRelationshipChart();
+                        window.addEventListener('resize', () => {
+                            if (SLIDES[state.currentIndex].type === 'html') {
+                                drawRelationships();
+                            }
+                        });
+
+                        // Global Click Handler
+                        window.addEventListener('click', (e) => {
+                            const currentSlide = SLIDES[state.currentIndex];
+                            if (currentSlide.type === 'html') {
+                                const el = document.getElementById(currentSlide.elementId);
+                                const isClickOnNode = e.target.closest('.char-node');
+                                const isClickOnLine = e.target.closest('.relationship-group');
+                                const isClickInsideChart = e.target.closest('.chart-container');
+
+                                if (el && el.classList.contains('active')) {
+                                    if (isClickInsideChart && !isClickOnNode && !isClickOnLine) {
+                                        nextImage();
+                                    }
+                                }
+                            } else {
+                                if (imageMesh && imageMesh.material.opacity > 0.5) {
+                                    nextImage();
+                                }
+                            }
+                        });
+
+                        // --- Animation Loop ---
+                        function animate() {
+                            requestAnimationFrame(animate);
+                            starSystem.rotation.y += 0.0002;
+                            starSystem.rotation.x += 0.00005;
+
+                            dustSystem.rotation.y -= 0.0004; // Different speed for depth
+                            dustSystem.rotation.z += 0.0001;
+
+                            if (imageMesh) {
+                                // Subtle breathing effect
+                                const time = Date.now() * 0.001;
+                                imageMesh.rotation.y = Math.sin(time) * 0.03;
+                                imageMesh.rotation.x = Math.cos(time) * 0.02;
+                                imageMesh.position.y = Math.sin(time * 0.5) * 10;
+                            }
+                            renderer.render(scene, camera);
+                        }
+                        animate();
+
+                        // --- Scroll Logic ---
+                        function onScroll() {
+                            if (state.currentIndex !== 0 || state.isAnimating) return;
+                            if (!imageMesh) return;
+
+                            const trigger = document.getElementById('gallery-trigger');
+                            if (!trigger) return;
+
+                            const rect = trigger.getBoundingClientRect();
+                            const winH = window.innerHeight;
+                            let op = 1 - (rect.top - winH * 0.2) / (winH * 0.6);
+                            op = Math.max(0, Math.min(1, op));
+
+                            imageMesh.material.opacity = op;
+
+                            if (trigger) {
+                                let textOp = 1 - (op * 2);
+                                textOp = Math.max(0, Math.min(1, textOp));
+                                trigger.style.opacity = textOp;
+                            }
+                        }
+
+                        window.addEventListener('scroll', onScroll);
+                        setTimeout(onScroll, 100);
+
+                        window.addEventListener('resize', () => {
+                            camera.aspect = window.innerWidth / window.innerHeight;
+                            camera.updateProjectionMatrix();
+                            renderer.setSize(window.innerWidth, window.innerHeight);
+                        });
+                    });
+
